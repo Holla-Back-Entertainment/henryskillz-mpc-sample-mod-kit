@@ -8,6 +8,8 @@
 2. **SampQOL's `autorun.sh`** checks its own files against a `PINS` list of sha256 hashes, then starts `qol-run.sh`.
 3. **`qol-run.sh`** restarts the MPC app with `LD_PRELOAD=mpcqol.so`. It falls back to stock after two quick crashes.
 4. **These add-ons** are more `LD_PRELOAD` libraries. Most go ahead of `mpcqol.so` (`HS_PRELOAD`). Two go after it (`HS_POSTLOAD`): `hs-chains.so`, so its "Chain loaded" box draws on top of SampQOL's screens, then `hs-stems-ui.so`, so its screen copy sees every other drawing.
+   With HS Remote on (`autorun/hs/remote.on`), `ctrl-hook.so` goes straight after `hs-flavor.so`, and `hs-screen.so` goes at the very end, after Stems, so it copies the frame the kernel is really given:
+   `hs-flavor : ctrl-hook : hs-browser : hs-eq : hs-fx : [hs-chrome :] hs-mixer : hs-seq : mpcqol : hs-chains [: hs-stems-ui] : hs-screen`.
    `hs-fx.so` also hooks the page-flip ioctl, below every `drmModePageFlip` hook. While an HS effect editor is open, it keeps the editor on the screen while the app redraws underneath. It flips a copy of what is already showing, held in two buffers of its own, and copies SampQOL's later paints across. Without this, the stock waveform flickered through during playback (`src/fx/hs_fx_flip.c`).
    Most of them hook symbols that SampQOL exports (`overlay_update`, `mixview_frame`, `fxmap_get_row`, `eq_spectrum_draw`, `eq_draw`), which is why they're tied to one SampQOL version. The effect picker, `hs-chrome.so`, `hs-mixer.so` and the `eq_draw` grid in `hs-eq.so` check the symbol's offset in `mpcqol.so` and step aside on any other build.
 
@@ -33,6 +35,8 @@ It refuses to run if `mpcqol.so` isn't a supported version, if any pinned file w
 | `src/chrome/` | Styling for SampQOL's list screens (`hs-chrome.so`). Off by default: `hs-addons.sh` loads it only if `autorun/hs/list-styling.on` exists |
 | `src/mixer/` | The graphic Ch. Mixer and Pad Mixer (`hs-mixer.so`) |
 | `src/warp/` | Key and BPM tag in the browser, and warp on import (`hs-browser.so`) |
+| `src/remote/` | HS Remote control (`ctrl-hook.so`): USB MIDI SysEx `F0 7D 48 53 cmd ..` becomes panel bytes (01 note on, 02 note off, 03 CC, 04 any 3-byte channel message, for pads). Off by default: loads only with `autorun/hs/remote.on` |
+| `src/screen/` | HS Remote screen (`hs-screen.so`): TCP 8091 row stream (`hss_proto.h`), HTTP 8092 `/view` and `/screen.bmp`; `hss_client.py` is a reference client. Same `remote.on` switch |
 | `src/stems/` | Stems: the engine (`hs-stems`), the screen hook (`hs-stems-ui.so`) and the model converter |
 | `addon/hs/` | `hs-addons.sh` (copies the add-ons to RAM, sets `HS_PRELOAD` and `HS_POSTLOAD`) and `hs-splash.raw` |
 | `starter-card/` | The splash-only boot-test card |
@@ -47,7 +51,7 @@ Saving writes the live controls to a temporary `.new` file, flushes it, then ren
 
 ### Installer payload boundary
 
-`installer/make_installer.py` has an exact 14-file allowlist. It fails when a required release file is missing and never embeds an incidental file from `addon/hs/`. This prevents local test binaries, old builds or core dumps from silently entering the public installer. `tests/test_installer_payload.py` locks that behavior down.
+`installer/make_installer.py` has an exact allowlist. It fails when a required release file is missing and never embeds an incidental file from `addon/hs/`. This prevents local test binaries, old builds or core dumps from silently entering the public installer. `tests/test_installer_payload.py` locks that behavior down.
 
 ## The menu row limit
 

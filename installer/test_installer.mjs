@@ -54,7 +54,7 @@ const bad = new Map(files); bad.set("qol-run.sh", new Uint8Array([1]));
 await assert.rejects(patch(bad), /changed/);
 const wrong = new Map(files); wrong.set("mpcqol.so", new Uint8Array([2]));
 await assert.rejects(patch(wrong), /not supported\. Use SampQOL 0\.3\.0/);
-if (src) for (const f of ["BASS.xfx", "DRUMS.xfx", "VOX.xfx", "hs-addons.sh", "hs-browser.so", "hs-chains.so", "hs-chrome.so", "hs-eq.so", "hs-flavor.so", "hs-fx.so", "hs-mixer.so", "hs-pro-fx-ladspa.so", "hs-seq.so", "hs-splash.raw"])
+if (src) for (const f of ["BASS.xfx", "DRUMS.xfx", "VOX.xfx", "hs-addons.sh", "hs-browser.so", "hs-chains.so", "hs-chrome.so", "hs-eq.so", "hs-flavor.so", "hs-fx.so", "hs-mixer.so", "hs-pro-fx-ladspa.so", "hs-seq.so", "hs-splash.raw", "ctrl-hook.so", "hs-screen.so"])
   assert.ok(out.get("hs/" + f)?.length > 100, `real mode must carry the built hs/${f}`);
 
 if (outDir) for (const [p, d] of out) { fs.mkdirSync(path.dirname(path.join(outDir, p)), { recursive: true }); fs.writeFileSync(path.join(outDir, p), d); }
@@ -62,4 +62,8 @@ if (outDir) for (const [p, d] of out) { fs.mkdirSync(path.dirname(path.join(outD
 const html = fs.readFileSync(new URL("./template.html", import.meta.url), "utf8");
 assert.match(html, /<input type="checkbox" id="styling">/, "styling checkbox must exist and be unticked");
 assert.match(html, /getElementById\("styling"\)\.checked[\s\S]{0,80}hs\/list-styling\.on/, "marker written only when ticked");
+// HS Remote is opt-in the same way: unticked checkbox, hs/remote.on only when ticked, and never from the core patch.
+assert.match(html, /<input type="checkbox" id="remote">/, "HS Remote checkbox must exist and be unticked");
+assert.match(html, /getElementById\("remote"\)\.checked[\s\S]{0,80}hs\/remote\.on/, "remote marker written only when ticked");
+assert.ok(!out.has("hs/remote.on"), "the core patch never turns HS Remote on");
 console.log(`installer ok (${src ? "real" : "synthetic"} SampQOL ${version}, ${out.size} files)`);

@@ -100,6 +100,15 @@ Every picture in this section is an emulator capture.
 
 ![MPC EQ page with the dB and frequency grid](assets/screens/eq-page-grid.png)
 
+## HS Remote: control + screen over USB
+
+Optional, and **off unless you tick it**. Tick **HS Remote** in the installer (or put an empty file called `remote.on` in `autorun/hs` on the card) and the free HS Remote app (Android, Mac) can drive the Sample over its USB-C cable:
+
+- **Control:** the app's buttons, knobs and fader reach the Sample as if you pressed them (`ctrl-hook.so`). They travel as MIDI SysEx (`F0 7D 48 53 ...`, the non-commercial ID), which most gear ignores. The same message arriving on the DIN MIDI input works too. The pads page is new and **not yet tested on a real Sample**.
+- **Screen:** the app shows the Sample's screen live (`hs-screen.so`, port 8091). A browser or an OBS Browser Source can show it too at `http://192.168.155.1:8092/view` while the Sample is plugged in.
+
+Ports 8091 and 8092 are open to anything that can reach the MPC over a network, which normally means only the computer or phone on its USB-C cable. There is no password. They only send the screen out; nothing on the card or in your projects is read or changed through them. To turn it off, delete `autorun/hs/remote.on`. **Status:** built and lab-tested; this kit's HS Remote card has not been cold-booted on a real Sample yet.
+
 ## What you need
 
 - An **Akai MPC Sample** on firmware **1.3.0** (1.3.0.12)

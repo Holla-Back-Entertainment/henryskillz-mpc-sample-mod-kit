@@ -25,6 +25,18 @@ jobs:
         run: |
           gcc -O2 -Wall -Wextra -Werror check_import.c import_warp.c -o /tmp/check-import -lm -pthread
           /tmp/check-import
+      - name: HS Remote control hook (SysEx to panel bytes, no controller-mode hold)
+        working-directory: src/remote
+        run: |
+          gcc -O2 -Wall -Wextra -Werror test-ctrl-hook.c -o /tmp/test-ctrl-hook -ldl -lpthread
+          /tmp/test-ctrl-hook
+          gcc -O2 -Wall -Wextra -Werror -shared -fPIC ctrl-hook.c -o /tmp/ctrl-hook.so -ldl -lpthread
+      - name: HS Remote screen stream (wire format, row diff, BMP)
+        working-directory: src/screen
+        run: |
+          gcc -O2 -Wall -Wextra -Werror -I. check-screen.c -o /tmp/check-screen
+          /tmp/check-screen
+          gcc -O2 -Wall -Wextra -Werror -shared -fPIC hs_screen.c -o /tmp/hs-screen.so -ldl -lpthread
       - name: Stems screen checks and card path
         working-directory: src/stems
         run: |

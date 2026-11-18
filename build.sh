@@ -22,5 +22,12 @@ docker run --rm -v "$PWD:/w" -w /w/src "${IMAGE:-gcc:12}" sh -ec '
   gcc -O2 -fPIC -shared graphic_mixer.c -o /w/addon/hs/hs-mixer.so -lm -ldl
   cd ../warp
   gcc -O3 -Wall -Wextra -fPIC -shared browser_warp.c preview_tempo.c key_detect.c browser_tag.c import_warp.c -o /w/addon/hs/hs-browser.so -ldl -lm -lpthread
+  # HS Remote (opt-in): control over USB MIDI SysEx, and the screen stream over the USB network
+  cd ../remote
+  gcc -O2 -Wall -Wextra -Werror -o /tmp/test-ctrl-hook test-ctrl-hook.c -ldl -lpthread && /tmp/test-ctrl-hook
+  gcc -O2 -Wall -Wextra -Werror -shared -fPIC ctrl-hook.c -o /w/addon/hs/ctrl-hook.so -ldl -lpthread
+  cd ../screen
+  gcc -O2 -Wall -Wextra -Werror -I. check-screen.c -o /tmp/check-screen && /tmp/check-screen
+  gcc -O2 -Wall -Wextra -Werror -shared -fPIC hs_screen.c -o /w/addon/hs/hs-screen.so -ldl -lpthread
 '
 python3 installer/make_installer.py

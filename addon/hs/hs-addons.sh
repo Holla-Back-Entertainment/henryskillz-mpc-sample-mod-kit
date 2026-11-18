@@ -45,3 +45,17 @@ if [ -n "$HS_PRELOAD" ] && [ -f "$DIR/stems/hs-stems-ui.so" ] && cp "$DIR/stems/
     export HS_STEMS_DIR="$DIR/stems"
     HS_POSTLOAD="$HS_POSTLOAD:/tmp/hs-stems-ui.so"
 fi 2>/dev/null
+# HS Remote (only if the card has autorun/hs/remote.on; the installer writes it when "HS Remote" is ticked).
+# Control: ctrl-hook turns the HS Remote app's USB MIDI SysEx into button, knob and pad presses. It goes
+# straight after hs-flavor, before SampQOL. Screen: hs-screen streams the screen on the USB network
+# (TCP 8091 for the app, HTTP 8092 /view for a browser). It loads very last, after every hook that draws.
+if [ -n "$HS_PRELOAD" ] && [ -f "$HS/remote.on" ]; then
+    if cp "$HS/ctrl-hook.so" /tmp/ctrl-hook.so; then
+        chmod 644 /tmp/ctrl-hook.so
+        HS_PRELOAD="/tmp/hs-flavor.so:/tmp/ctrl-hook.so:${HS_PRELOAD#/tmp/hs-flavor.so:}"
+    fi
+    if cp "$HS/hs-screen.so" /tmp/hs-screen.so; then
+        chmod 644 /tmp/hs-screen.so
+        HS_POSTLOAD="$HS_POSTLOAD:/tmp/hs-screen.so"
+    fi
+fi 2>/dev/null

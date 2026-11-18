@@ -13,6 +13,7 @@ PAYLOAD = (
     "DRUMS.xfx",
     "KICK.xfx",
     "VOX.xfx",
+    "ctrl-hook.so",
     "hs-addons.sh",
     "hs-browser.so",
     "hs-chains.so",
@@ -22,6 +23,7 @@ PAYLOAD = (
     "hs-fx.so",
     "hs-mixer.so",
     "hs-pro-fx-ladspa.so",
+    "hs-screen.so",
     "hs-seq.so",
     "hs-splash.raw",
 )
