@@ -7,7 +7,7 @@ Use a **spare exFAT SD card**. Do not use your main card for this first test.
 - [ ] Save the current project and switch the MPC Sample off normally.
 - [ ] Back up the spare SD card to the computer.
 - [ ] Confirm the MPC Sample is running firmware **1.3.0 / 1.3.0.12**.
-- [ ] Download **SampQOL OS 0.3.0** from [Snare Bes's official release page](https://github.com/snarebes/SampQOL-OS/releases).
+- [ ] Download **SampQOL OS 0.3.0** from [Snare Bes's official 0.3.0 release](https://github.com/snarebes/SampQOL-OS/releases/tag/v0.3.0).
 - [ ] Open the [HenrySkillz online installer](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/install/), click **Choose zip**, give it the official SampQOL ZIP and download `autorun-hs.zip`. The file chooser is verified in Chrome and Safari; drag-and-drop is not yet certified.
 - [ ] Unzip `autorun-hs.zip` and copy its `autorun` folder to the top level of the spare SD card.
 - [ ] Safely eject the SD card from the computer.
@@ -16,7 +16,7 @@ Use a **spare exFAT SD card**. Do not use your main card for this first test.
 
 - [ ] With the MPC switched off, insert the spare SD card.
 - [ ] Switch the MPC on from cold.
-- [ ] When **Start SampQOL OS?** appears, press **B1**.
+- [ ] Confirm SampQOL starts automatically.
 - [ ] Confirm the original **SampQOL** start screen appears first.
 - [ ] Confirm the **HenrySkillz** start screen appears next.
 - [ ] Confirm the normal MPC interface finishes loading.
@@ -48,10 +48,12 @@ Open the insert effects list and test each effect with audio playing. Load one e
 - [ ] HS Channel Strip has a **DESS** tab: with Range up, a bright vocal loses its "s" sounds; Mode **LISTEN** plays only what is being removed; Range 0 changes nothing.
 - [ ] **MOD:** on HS Pump's KEY page, set Send to **A**. On a second track's HS Crush MOD page, set Source **A**, a Target and some Depth: that knob now moves with the first track's level.
 - [ ] HS Drive Sat, HS Bus Compressor and HS Para EQ have no Bypass knob on their pages; the Bypass button above the screen still bypasses them.
-- [ ] The insert list shows exactly nine HS effects: Saturator, Channel Strip, Heat, Tube Strip (Harmonic); Bus Compressor, Pump, Crush (Dynamics); Para EQ, Bass Focus (EQ/Filter). HS HF Exciter, HS Drive Sat and the stock (non-HS) Bus Compressor are not listed.
+- [ ] With AIR Lo-Fi and AIR Pitch Shifter hidden in SampQOL's settings, the insert list shows nine HS effects: Saturator, Channel Strip, Heat, Tube Strip (Harmonic); Bus Compressor, Pump, Crush (Dynamics); Para EQ, Bass Focus (EQ/Filter). HS HF Exciter, HS Drive Sat and the stock (non-HS) Bus Compressor are not listed.
 - [ ] A project saved with the **stock Bus Compressor** on an insert still opens with it loaded.
 - [ ] A project saved with **HS Drive Sat** or **HS HF Exciter** on an insert (from v0.3.0) still opens with that effect loaded and passing audio.
-- [ ] The EQ page shows the dB/Hz grid.
+- [ ] The EQ page shows the dB/Hz grid. Check that the spectrum stays inside its plot when it redraws.
+- [ ] Open a normal effect page and a filter effect page. Check the knob labels on the first draw, before touching a control.
+- [ ] Change a preset or a Mother Ducker gain page, close the editor, then press **PAD FX**. It still opens the screen selected in SampQOL's settings.
 - [ ] On any HS effect with pages (Pump, Heat, Crush, Channel Strip), the box over the **middle screen button** shows **PAGE 1/N**; pressing it shows PAGE 2/N, and **SHIFT** + it goes back. No "2 PAGE" text inside the panel.
 - [ ] The **SEQ** page shows the desk panel (logo, VU meter, tempo box, output LEDs). Tempo, bars, Rec Quant and swing still change with their knobs, and long values (128 Bars, Q 1/32T) are readable.
 - [ ] With a sequence playing, the **VU needle and output LEDs move with the music** without pressing anything.
@@ -68,7 +70,7 @@ Open the insert effects list and test each effect with audio playing. Load one e
 - [ ] (Add Stems) On a track whose bank is full, a pad split keeps the files on the card and the box says **Bank full: not on pads**.
 - [ ] Save the project, switch off and on, reopen it: the stem pads still play (no "Sample not found").
 - [ ] SampQOL's list screens (PAD FX insert pages, the effect list) show a red bar at the top, a dark blue palette and a cyan edge on the selected row. Text stays readable.
-- [ ] **PAD FX**, then **B2**: the Ch. Mixer shows as console strips (pan, M and S, fader, meter, output). **B2** again: the Pad Mixer in the same style. Faders and meters move with the music, M and S light when pressed.
+- [ ] **PAD FX**, then **B2**: the Ch. Mixer shows as console strips (pan, M and S, fader, meter, output). **B2** again: the Pad Mixer in the same style. Faders and meters move with the music. Check mute and solo separately, confirm a red strip stays red, and compare the meter against a known-level signal.
 - [ ] The controls respond without a crash, freeze or unexpected silence.
 
 ## Return to stock

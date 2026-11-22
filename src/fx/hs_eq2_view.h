@@ -70,9 +70,8 @@ static int eq2_link(void)
  * device 11 Nov 2026 with two Para EQs open). The descriptor check keeps a wrong read harmless. */
 static void *open_handle(const void *descriptor)
 {
-    if (!qol || !descriptor) return NULL;
-    const char *editor = *(char *const *)(qol_base + qol->editor);
-    const char *insert = editor ? *(char *const *)(editor + 0xd0) : NULL;
+    if (!descriptor) return NULL;
+    const char *insert = qol_open_insert(qol, qol_base);
     return insert && *(const void *const *)(insert + 0x128) == descriptor ? *(void *const *)(insert + 0x130) : NULL;
 }
 

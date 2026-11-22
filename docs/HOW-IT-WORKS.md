@@ -55,7 +55,7 @@ SampQOL builds the insert menu in a fixed list of 40 rows. In 0.3.0, 34 are stoc
 
 ## Build
 
-Needs Docker (on Apple Silicon the `gcc:12` image runs natively, and it's the same Debian 12 / GCC 12 the MPC uses).
+Needs Docker with Linux ARM64 support. The `gcc:12` image runs natively on ARM64 and needs emulation on x86-64. The build targets the MPC's ARM64 Debian 12 environment.
 
     ./build.sh                                  # builds addon/hs/*.so, then dist/henryskillz-mpc-sample-installer.html
     node installer/test_installer.mjs            # self-check on a synthetic SampQOL folder (runs in CI)

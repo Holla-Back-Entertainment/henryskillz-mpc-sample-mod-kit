@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds the add-on libraries for the MPC Sample (aarch64) into addon/hs/.
-# Needs Docker. On an Apple Silicon Mac the gcc:12 image runs natively.
+# Needs Docker with ARM64 support (native on Apple Silicon, emulated on x86-64).
 set -eu
 cd "$(dirname "$0")"
-docker run --rm -v "$PWD:/w" -w /w/src "${IMAGE:-gcc:12}" sh -ec '
+docker run --rm --platform linux/arm64 -v "$PWD:/w" -w /w/src "${IMAGE:-gcc:12}" sh -ec '
   cd fx
   gcc -O2 -Wall -Wextra -Werror -shared -fPIC -I. -DHS_MPC_LADSPA_RECALL \
     hs_ladspa.c hs_registry.c hs_eq2.c hs_pump.c hs_heat.c hs_crush.c hs_bass_focus.c hs_tube_strip.c hs_bus.c hs_xsat.c hs_channel.c hs_saturator.c hs_air_exciter.c hs_env.c -o /w/addon/hs/hs-pro-fx-ladspa.so -lm -pthread

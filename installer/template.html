@@ -32,9 +32,9 @@
      Everything happens in this page. Nothing is uploaded anywhere.</p>
   <ol>
     <li>Download the <b>SampQOL OS</b> zip, version <b>__SAMPQOL_VERSION__</b>, from the official page:
-      <a href="https://github.com/snarebes/SampQOL-OS/releases" target="_blank" rel="noopener">github.com/snarebes/SampQOL-OS/releases</a></li>
+      <a href="__SAMPQOL_RELEASE_URL__" target="_blank" rel="noopener">Official SampQOL download</a></li>
     <li>Drop that zip here (or, if your Mac already unzipped it, choose its <b>SampQOL-OS</b> folder).</li>
-    <li>Save the <b>autorun-hs.zip</b> this page gives you and unzip it. Already a folder called <b>autorun</b> on your SD card? Rename it to <b>autorun-old</b> (don't delete or replace it: it's your way back). Then copy the new <b>autorun</b> folder straight onto the card, not inside another folder. Switch on and press <b>B1</b> when the screen asks.</li>
+    <li>Save the <b>autorun-hs.zip</b> this page gives you and unzip it. Already a folder called <b>autorun</b> on your SD card? Rename it to <b>autorun-old</b> (don't delete or replace it: it's your way back). Then copy the new <b>autorun</b> folder straight onto the card, not inside another folder. Switch on and wait for SampQOL to start.</li>
   </ol>
   <p class="small">On SampQOL 0.3.0, seven of the nine HS effects fit the insert menu. To get HS Saturator and HS Tube Strip back, hide SampQOL's two AIR effects (AIR Lo-Fi and AIR Pitch Shifter) in its settings.</p>
   <p><label><input type="checkbox" id="stems"> <b>Add Stems</b>: split a sample into vocals, drums, bass and other on the MPC itself. Adds a 92 MB download, and needs this page online (not the saved copy).</label></p>
@@ -173,7 +173,7 @@ async function run(getEntries) {
     a.textContent = "Download autorun-hs.zip";
     a.className = "btn";
     const p = document.createElement("p"); p.append(a); log.append(p);
-    say("Next: unzip it. If the card already has an autorun folder, rename it to autorun-old (don't replace it). Copy the new autorun folder straight onto the card, put the card in the MPC, switch on and press B1.");
+    say("Next: unzip it. If the card already has an autorun folder, rename it to autorun-old (don't replace it). Copy the new autorun folder straight onto the card, put the card in the MPC, switch on and wait for SampQOL to start.");
   } catch (e) { say(e.message, "bad"); }
 }
 

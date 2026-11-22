@@ -30,8 +30,8 @@ const known = Object.fromEntries([...fs.readFileSync(new URL("./make_installer.p
   .matchAll(/"([0-9a-f]{64})": "([\d.]+)"/g)].map(m => [m[1], m[2]]));
 core = core.replace("__SAMPQOL_HASHES__", JSON.stringify(known))
            .replace("__STEMS_FILES__", "{}").replace("__ADDON_FILES__", JSON.stringify({ "hs/hs-addons.sh": Buffer.from("HS_PRELOAD=\n").toString("base64") }));
-// Also accept the given SampQOL build, so older downloads can exercise the patch path (only the latest official build is listed).
-core += `\nSAMPQOL[${JSON.stringify(sha(files.get("mpcqol.so")))}] ??= "test";`;
+// Only the synthetic fixture needs an allowlist entry. Real packages must pass the built installer's checks.
+if (!src) core += `\nSAMPQOL[${JSON.stringify(sha(files.get("mpcqol.so")))}] = "test";`;
 const patch = new Function(core + "; return patch;")();
 
 const { out, version } = await patch(files);

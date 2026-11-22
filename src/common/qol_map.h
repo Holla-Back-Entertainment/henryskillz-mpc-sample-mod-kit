@@ -52,6 +52,17 @@ static const struct qol_map qol_maps[] = {
     },
 };
 
+/* SampQOL can retain the editor pointer after the insert page closes. */
+static inline const char *qol_open_insert(const struct qol_map *map, uintptr_t base)
+{
+    if (!map ||
+        !__atomic_load_n((const int *)(base + map->padmix_open), __ATOMIC_ACQUIRE) ||
+        !__atomic_load_n((const int *)(base + map->insert_editor), __ATOMIC_ACQUIRE))
+        return NULL;
+    const char *editor = *(const char *const *)(base + map->editor);
+    return editor ? *(const char *const *)(editor + 0xd0) : NULL;
+}
+
 static inline int qol_is_mpcqol(const char *path)
 {
     const char *name = path ? strrchr(path, '/') : NULL;

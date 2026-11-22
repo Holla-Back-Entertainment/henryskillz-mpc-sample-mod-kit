@@ -55,13 +55,11 @@ static controls_fn ladspa_controls()
     return fn;
 }
 
-/* Insert editor at qol_map.h's editor, open insert at +0xd0, its LADSPA handle at +0x130
-   (same read as hs_eq2_view.h; hs_ladspa_controls rejects anything that is not a live HS instance). */
+/* The open insert holds its LADSPA handle at +0x130.
+   hs_ladspa_controls checks that it belongs to a live HS instance. */
 static const void *open_handle()
 {
-    if (!qol) return nullptr;
-    auto *editor = *reinterpret_cast<char *const *>(qol_base + qol->editor);
-    auto *insert = editor ? *reinterpret_cast<char *const *>(editor + 0xd0) : nullptr;
+    const char *insert = qol_open_insert(qol, qol_base);
     return insert ? *reinterpret_cast<void *const *>(insert + 0x130) : nullptr;
 }
 

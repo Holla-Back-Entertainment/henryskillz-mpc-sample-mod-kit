@@ -46,14 +46,6 @@ static unsigned insert_open()
     return uid;
 }
 
-/* Insert editor at qol_map.h's editor, open insert at +0xd0 (same read as hs_eq2_view.h). */
-static const char *open_insert()
-{
-    if (!qol) return nullptr;
-    auto *editor = *reinterpret_cast<char *const *>(qol_base + qol->editor);
-    return editor ? *reinterpret_cast<char *const *>(editor + 0xd0) : nullptr;
-}
-
 static unsigned *paged(unsigned uid, unsigned *count)
 {
     if (uid == HS_XSAT_ID) { *count = xsat_count; return &xsat_bank; }
@@ -78,7 +70,7 @@ static int mod_seen_source = -1, mod_seen_target = -1;
 static void follow_instance()
 {
     static const void *last;
-    const void *now = open_insert();
+    const void *now = qol_open_insert(qol, qol_base);
     if (!now || __atomic_exchange_n(&last, now, __ATOMIC_ACQ_REL) == now) return;
     unsigned *pages[] = {&xsat_bank, &bus_bank, &pump_bank, &dist_bank, &tube_bank, &heat_bank, &channel_bank, &bank};
     for (unsigned *s : pages) __atomic_store_n(s, 0u, __ATOMIC_RELAXED);

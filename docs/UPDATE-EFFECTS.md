@@ -14,7 +14,7 @@ Already installed the kit? You only need the new effect files. No SampQOL downlo
 3. Open the [installer page](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/install/) and, under **Already installed? Update just the effects**, click **Download hs-effects-update.zip**.
 4. **Unzip** it. You get an `hs` folder: the add-on libraries (`.so`), the three track chains (`VOX.xfx`, `DRUMS.xfx`, `BASS.xfx`) and `hs-addons.sh` (the start-up list that loads them).
 5. **Copy everything in that folder** into `autorun/hs` on the SD card. Say yes to replace. Replace them all together: a mix of old and new files can hide the HS effects list.
-6. **Eject** the card, put it in the MPC, switch on and press **B1**.
+6. **Eject** the card, put it in the MPC, switch on. If your SampQOL version shows a start prompt, press **B1**.
 
 The new effects are in the insert effects list with the others. The menu has 40 rows, so HS HF Exciter, HS Drive Sat and the stock Bus Compressor leave the menu to make room for HS Crush, HS Bass Focus and HS Tube Strip. Projects that already use them still open with them. On SampQOL 0.3.0 only seven HS rows fit, so HS Saturator and HS Tube Strip are left out too: hide AIR Lo-Fi and AIR Pitch Shifter in SampQOL's settings to bring them back.
 

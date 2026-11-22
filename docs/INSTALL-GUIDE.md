@@ -45,10 +45,10 @@ Then copy your backup back onto the card.
 
 ## Step 4. Download SampQOL 0.3.0 (from its author)
 
-1. Go to the [official SampQOL OS releases page](https://github.com/snarebes/SampQOL-OS/releases).
-2. Find **v0.3.0** (the latest) and, under *Assets*, click **`SampQOL-OS-v0.3.0.zip`**.
+1. Open the [official SampQOL OS v0.3.0 release](https://github.com/snarebes/SampQOL-OS/releases/tag/v0.3.0).
+2. Under *Assets*, click **`SampQOL-OS-v0.3.0.zip`**.
 
-0.3.0 passed a power-off cold boot and the full feature checks on a real MPC Sample on 18 Nov 2026. Older versions are not accepted.
+The installer accepts only 0.3.0. Its kit passed a cold boot and the full feature checks on an MPC Sample on 18 Nov 2026.
 
 Get it only from that page. It's the author's official download, and the installer checks it's the exact file.
 
@@ -119,7 +119,7 @@ Wait until it says it's safe, then take the card out.
 
 1. With the MPC switched off, put the SD card in.
 2. Switch it on.
-3. When it asks **Start SampQOL OS?**, press **B1** (Start).
+3. Wait for SampQOL 0.3.0 to start automatically.
 4. You'll see SampQOL's start screen, then the HenrySkillz screen, then the MPC.
 
 ![HenrySkillz start screen captured during an emulator boot](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/henryskillz-splash.png)
