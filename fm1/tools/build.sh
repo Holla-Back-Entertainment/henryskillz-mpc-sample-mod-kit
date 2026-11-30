@@ -18,6 +18,7 @@ rm -f .build/dsb/src/*.c
 cp firmware/src/* .build/dsb/src/
 cp firmware/firmware.json .build/dsb/
 cp firmware/web/dsb.css firmware/web/dsb-logo.png .build/dsb/web/
+git -C .build/dsb apply "$root/tools/test-bench.patch"
 python3 tools/theme.py .build/dsb/web/index.html
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
   -v "$root/.build/dsb:/work" "$toolchain" python3 tools/build.py

@@ -8,12 +8,13 @@ const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 
 // ---------------------------------------------------------------- tabs
 function showTab() {
-  const tab = (location.hash || '#emulator').slice(1)
+  const requested = location.hash.slice(1)
+  const tab = ['install', 'rescue'].includes(requested) ? requested : 'emulator'
+  if (tab !== 'emulator') releasePanelInputs()
   for (const s of document.querySelectorAll('.tab')) s.hidden = s.id !== 'tab-' + tab
   for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.tab === tab)
 }
 addEventListener('hashchange', showTab)
-showTab()
 
 // ---------------------------------------------------------------- the build (build.json)
 let build = null
@@ -276,22 +277,29 @@ const KEY_CAP = { Comma: ',', Period: '.', Slash: '/', Semicolon: ';' }
 for (const [k, n] of Object.entries(TRACKER)) keys[n].textContent += (keys[n].textContent ? ' ' : '') + (KEY_CAP[k] || k)
 function onKey(e, down) {
   const m = KEYMAP[e.code]
-  if (!m || e.metaKey || e.ctrlKey || e.altKey || $('tab-emulator').hidden) return
+  if (!m) return
+  const id = 'k' + e.code
+  if (!down) {
+    if (heldKeys.delete(id)) syncKeys()
+    return
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey || $('tab-emulator').hidden) return
   if (e.target.closest && e.target.closest('input, select, textarea, [role=slider]')) return
   e.preventDefault()
   if (e.repeat) return
-  if (down) heldKeys.set('k' + e.code, m.key)
-  else heldKeys.delete('k' + e.code)
+  heldKeys.set(id, m.key)
   syncKeys()
 }
 addEventListener('keydown', (e) => onKey(e, true))
 addEventListener('keyup', (e) => onKey(e, false))
-addEventListener('blur', () => {
+function releasePanelInputs() {
   heldKeys.clear()
   heldBtns.clear()
   syncKeys()
   syncButtons()
-})
+}
+addEventListener('blur', releasePanelInputs)
+showTab()
 
 // ---------------------------------------------------------------- the emulator
 const ctx2d = $('screen').getContext('2d')
@@ -514,20 +522,14 @@ async function run(getPkg, { isStock = false, resumeOnly = false } = {}) {
       ota.link.close()
       log('the FM-1 is in update mode: finishing the install')
       status(TEXT.write)
-      if (await up.resume(image, step)) {
-        $('bar').value = 100
-        status(TEXT.done)
-      } else status(TEXT.stopped)
+      if (!(await up.resume(image, product, step))) status(TEXT.stopped)
     } else if (resumeOnly) {
       status('No FM-1 in update mode found: nothing to finish. (A normal install is in the Install tab.)')
     } else {
       await up.install(image, product, step)
     }
   } catch (e) {
-    if (isStock && e.code === 'mismatch') {
-      $('bar').value = 100
-      status('Done: the FM-1 runs the official firmware again.')
-    } else status((TEXT[e.code] || 'Error: ') + (TEXT[e.code] ? e.detail || '' : e.message))
+    status((TEXT[e.code] || 'Error: ') + (TEXT[e.code] ? e.detail || '' : e.message))
     log(String((e && e.stack) || e))
   }
   setBusy(false)

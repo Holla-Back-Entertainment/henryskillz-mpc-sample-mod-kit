@@ -239,6 +239,10 @@ export class Updater {
     if (!ota) throw fail('noloader', 'the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.')
     const s2 = await this.write(ota, image, step)
     if (!s2.finished) throw fail(s2.lost ? 'lost' : 'stopped', `the loader ${s2.lost ? 'was disconnected' : 'stopped'} after ${s2.served} requests. Replug and press Install again to resume.`)
+    return this.confirmBoot(product, step)
+  }
+
+  async confirmBoot(product, step) {
     step('reboot')
     await sleep(3000)
     const back = await this.waitFor((id) => !IS_OTA(id), 40000)
@@ -258,10 +262,13 @@ export class Updater {
     return s2
   }
 
-  // resume: the device is already in update mode (loader) -> true when the write finished
-  async resume(image, onStep) {
+  // Resume from the loader and confirm the requested firmware boots.
+  async resume(image, product, onStep) {
     const ota = await this.find(IS_OTA)
     if (!ota) return false
-    return (await this.write(ota, image, onStep || (() => {}))).finished
+    const step = onStep || (() => {})
+    if (!(await this.write(ota, image, step)).finished) return false
+    await this.confirmBoot(product, step)
+    return true
   }
 }

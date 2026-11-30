@@ -1,0 +1,106 @@
+--- a/web/app.js
++++ b/web/app.js
+@@ -8,12 +8,13 @@
+ 
+ // ---------------------------------------------------------------- tabs
+ function showTab() {
+-  const tab = (location.hash || '#emulator').slice(1)
++  const requested = location.hash.slice(1)
++  const tab = ['install', 'rescue'].includes(requested) ? requested : 'emulator'
++  if (tab !== 'emulator') releasePanelInputs()
+   for (const s of document.querySelectorAll('.tab')) s.hidden = s.id !== 'tab-' + tab
+   for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.tab === tab)
+ }
+ addEventListener('hashchange', showTab)
+-showTab()
+ 
+ // ---------------------------------------------------------------- the build (build.json)
+ let build = null
+@@ -276,22 +277,29 @@
+ for (const [k, n] of Object.entries(TRACKER)) keys[n].textContent += (keys[n].textContent ? ' ' : '') + (KEY_CAP[k] || k)
+ function onKey(e, down) {
+   const m = KEYMAP[e.code]
+-  if (!m || e.metaKey || e.ctrlKey || e.altKey || $('tab-emulator').hidden) return
++  if (!m) return
++  const id = 'k' + e.code
++  if (!down) {
++    if (heldKeys.delete(id)) syncKeys()
++    return
++  }
++  if (e.metaKey || e.ctrlKey || e.altKey || $('tab-emulator').hidden) return
+   if (e.target.closest && e.target.closest('input, select, textarea, [role=slider]')) return
+   e.preventDefault()
+   if (e.repeat) return
+-  if (down) heldKeys.set('k' + e.code, m.key)
+-  else heldKeys.delete('k' + e.code)
++  heldKeys.set(id, m.key)
+   syncKeys()
+ }
+ addEventListener('keydown', (e) => onKey(e, true))
+ addEventListener('keyup', (e) => onKey(e, false))
+-addEventListener('blur', () => {
++function releasePanelInputs() {
+   heldKeys.clear()
+   heldBtns.clear()
+   syncKeys()
+   syncButtons()
+-})
++}
++addEventListener('blur', releasePanelInputs)
++showTab()
+ 
+ // ---------------------------------------------------------------- the emulator
+ const ctx2d = $('screen').getContext('2d')
+@@ -514,20 +522,14 @@
+       ota.link.close()
+       log('the FM-1 is in update mode: finishing the install')
+       status(TEXT.write)
+-      if (await up.resume(image, step)) {
+-        $('bar').value = 100
+-        status(TEXT.done)
+-      } else status(TEXT.stopped)
++      if (!(await up.resume(image, product, step))) status(TEXT.stopped)
+     } else if (resumeOnly) {
+       status('No FM-1 in update mode found: nothing to finish. (A normal install is in the Install tab.)')
+     } else {
+       await up.install(image, product, step)
+     }
+   } catch (e) {
+-    if (isStock && e.code === 'mismatch') {
+-      $('bar').value = 100
+-      status('Done: the FM-1 runs the official firmware again.')
+-    } else status((TEXT[e.code] || 'Error: ') + (TEXT[e.code] ? e.detail || '' : e.message))
++    status((TEXT[e.code] || 'Error: ') + (TEXT[e.code] ? e.detail || '' : e.message))
+     log(String((e && e.stack) || e))
+   }
+   setBusy(false)
+--- a/web/fm1ota.js
++++ b/web/fm1ota.js
+@@ -239,6 +239,10 @@
+     if (!ota) throw fail('noloader', 'the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.')
+     const s2 = await this.write(ota, image, step)
+     if (!s2.finished) throw fail(s2.lost ? 'lost' : 'stopped', `the loader ${s2.lost ? 'was disconnected' : 'stopped'} after ${s2.served} requests. Replug and press Install again to resume.`)
++    return this.confirmBoot(product, step)
++  }
++
++  async confirmBoot(product, step) {
+     step('reboot')
+     await sleep(3000)
+     const back = await this.waitFor((id) => !IS_OTA(id), 40000)
+@@ -258,10 +262,13 @@
+     return s2
+   }
+ 
+-  // resume: the device is already in update mode (loader) -> true when the write finished
+-  async resume(image, onStep) {
++  // Resume from the loader and confirm the requested firmware boots.
++  async resume(image, product, onStep) {
+     const ota = await this.find(IS_OTA)
+     if (!ota) return false
+-    return (await this.write(ota, image, onStep || (() => {}))).finished
++    const step = onStep || (() => {})
++    if (!(await this.write(ota, image, step)).finished) return false
++    await this.confirmBoot(product, step)
++    return true
+   }
+ }

@@ -23,8 +23,8 @@ html = html.replace('        <div class="device" id="device">', '''        <div 
           <span><b>SEQ</b> Drums</span>
           <span><b>GLO</b> Mixer</span>
           <span><b>PLAY</b> Transport</span>
-          <span><b>REC</b> Resample</span>
-          <span><b>ENV</b> Warm Cab</span>
+          <span><b>REC</b> Resample in Keys or Chops · hold for drum hits</span>
+          <span><b>ENV</b> Warm Cab in Keys</span>
         </div>
         <div class="device" id="device">''')
 page.write_text(html)
