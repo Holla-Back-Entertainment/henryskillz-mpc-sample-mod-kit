@@ -5,7 +5,9 @@
 This guide shows how to use everything the kit adds to your MPC Sample, one button at a time.
 It assumes the kit is already installed. If it isn't, start with the [step-by-step install guide](INSTALL-GUIDE.md).
 
-You don't need to know anything about modding. If you can load a sample and play a pad, you can use all of this.
+It is written for people who have never modded anything. It describes what each control is built to do.
+
+The screens in this guide are historical emulator captures. They show HS FX running in SampQOL and do not establish support for SampQOL 0.4.2 or for your unit.
 
 ## Contents
 
@@ -740,7 +742,7 @@ A split takes about as long as the sample plays. Nothing above 11 kHz comes thro
 - From the browser: a folder named after the sample plus "Stems", next to the original file.
 - From a pad: `MPC-Sample/Samples/Stems` on the card.
 
-**Onto pads (pad splits only).** The stems also load onto the next empty pads of that pad's bank, on the same track. Your original pad is never changed. The box says where, for example **On pads A02-A05**. If the bank fills up, the box says **bank full**, and the files stay in `MPC-Sample/Samples/Stems`.
+**Onto pads (pad splits only).** The stems also load onto the next empty pads of that pad's bank, on the same track. The split does not write to your original pad. The box says where, for example **On pads A02-A05**. If the bank fills up, the box says **bank full**, and the files stay in `MPC-Sample/Samples/Stems`.
 
 ![The Saved in Samples/Stems box: On pads A02-A05, Vocals, Drums, Bass, Other](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/stems-on-pads.png)
 
@@ -762,7 +764,7 @@ To turn it on, tick **SampQOL list styling (optional)** in the installer. (Alrea
 
 ![Pad insert page in HS colours: red top bar, dark blue palette, cyan edge on the selected Empty slot](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/sampqol-styling.png)
 
-If it doesn't work: if the screens look like plain SampQOL, check that you ticked the option (or that **autorun/hs/list-styling.on** exists) and that you are on SampQOL 0.3.0. The styling only applies to the version the installer supports.
+If it doesn't work: if the screens look like plain SampQOL, check that you ticked the option (or that **autorun/hs/list-styling.on** exists) and that you are on SampQOL 0.3.0. The styling only applies to the version the kit targets.
 
 ---
 
@@ -776,7 +778,7 @@ Press **PAD FX**, then **B2**. SampQOL's **Ch. Mixer** is drawn as a console. Pr
 
 ![Ch. Mixer as a console: strips with pan, M and S buttons, faders, stereo meters and MSTR outputs, the second strip selected in cyan](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/graphic-mixer.png)
 
-If it doesn't work: like the list styling, the graphic mixer only draws on the SampQOL version the installer supports (0.3.0). On any other version you get SampQOL's own mixer.
+If it doesn't work: like the list styling, the graphic mixer only draws on the SampQOL version the kit targets (0.3.0). On any other version you get SampQOL's own mixer.
 
 ---
 
@@ -786,4 +788,4 @@ Automatic project backups are a SampQOL feature, not part of this kit. See [Samp
 
 ---
 
-Something not working as this guide says? [Report it](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues) with your firmware version, what you pressed and what you saw.
+Something not working as this guide says? Screens and behaviour can differ on a real unit. [Report it](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues) with your firmware version, what you pressed and what you saw.
