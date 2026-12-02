@@ -11,7 +11,7 @@ It's an unofficial mod. Akai and inMusic don't support it, and using it may affe
 Before you contact them about any problem, take the SD card out and check the problem also happens on a stock MPC.
 
 ### Is it free?
-Yes, and it always will be. If you want to support the work, see [Support](../README.md#support-the-work). It's optional and unlocks nothing.
+Yes. The kit is free and MIT-licensed. If you want to support the work, see [Support](../README.md#support-the-work). It's optional and unlocks nothing.
 
 ### Why do I have to download SampQOL separately?
 SampQOL OS is Snare Bes's work and his license says it's only shared from his official page. So this kit never includes it.
