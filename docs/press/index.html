@@ -117,7 +117,12 @@ footer a{color:var(--mute)}
 .spec{grid-template-columns:repeat(2,1fr)}
 .spec div:nth-child(-n+2){border-bottom:1px solid var(--line)}
 .boot{flex-direction:column;align-items:flex-start}
-.bar nav{display:none}
+/* phones: the menu becomes one swipeable row under the title */
+.bar .wrap{gap:6px}
+.bar nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px;width:calc(100% + 40px)}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none;padding:8px 0}
+html{scroll-padding-top:96px}
 section{padding-block:48px}
 }
 @media(max-width:560px){
