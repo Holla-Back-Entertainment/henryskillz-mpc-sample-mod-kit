@@ -51,8 +51,9 @@ def main() -> None:
                 .replace("__SAMPQOL_RELEASE_URL__", release_url)
                 .replace("__ADDON_FILES__", json.dumps(files))
                 .replace("__STEMS_FILES__", json.dumps(stems)))
-    # dist/ = the release download; docs/install/ = the online installer (GitHub Pages)
-    for out in (ROOT / "dist/henryskillz-mpc-sample-installer.html", ROOT / "docs/install/index.html"):
+    # dist/ = the built installer. The online copy (docs/install/) is paused while downloads are
+    # on hold (2 Dec 2026); to republish, copy this file to docs/install/index.html.
+    for out in (ROOT / "dist/henryskillz-mpc-sample-installer.html",):
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html)
         print(f"{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB, {len(files)} add-on files")

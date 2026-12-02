@@ -23,7 +23,7 @@ if (src) {
 
 // Synthetic mode: the template with a placeholder add-on (no build needed, runs in CI).
 // Real mode: the BUILT page (run ./build.sh first), so the output carries the real add-ons and can boot.
-const page = src ? "../docs/install/index.html" : "./template.html";
+const page = src ? "../dist/henryskillz-mpc-sample-installer.html" : "./template.html";
 let core = fs.readFileSync(new URL(page, import.meta.url), "utf8").match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 // The supported list from make_installer.py (synthetic mode; the built page already has it).
 const known = Object.fromEntries([...fs.readFileSync(new URL("./make_installer.py", import.meta.url), "utf8")

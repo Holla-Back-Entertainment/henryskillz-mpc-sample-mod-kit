@@ -192,7 +192,7 @@ DJ, producer and creative from Melbourne. Ableton Live and an Akai MPC.
 
 ## Support the work
 
-This kit is free and always will be. If it helped you, support it by shopping **[Spacely](https://www.spacely.clothing)**
+This kit is free and MIT-licensed. If it helped you, support it by shopping **[Spacely](https://www.spacely.clothing)**
 ([Instagram](https://www.instagram.com/spacelyclothing/) · [TikTok](https://www.tiktok.com/@spacely.co)), or follow along on the links above.
 Support is optional and unlocks nothing.
 
