@@ -113,6 +113,10 @@ footer a{color:var(--mute)}
 .hero,.install{grid-template-columns:1fr;gap:32px}
 .hero{padding-block:40px 36px}
 .screens{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* two-column widths: an odd last screen spans the row, picture left, words right */
+.screens .shot:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:inherit;align-content:start}
+.screens .shot:last-child:nth-child(odd) img{grid-row:1/span 3}
+.screens .shot:last-child:nth-child(odd) h3{margin-top:0}
 .pair{grid-template-columns:1fr}
 .spec{grid-template-columns:repeat(2,1fr)}
 .spec div:nth-child(-n+2){border-bottom:1px solid var(--line)}
