@@ -1,5 +1,7 @@
 # How it works (for builders)
 
+> **Status, 2 Dec 2026.** This page describes how the kit is built. It is not a statement that any install is verified. Current device, firmware and download status is on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility). Recommended installs are pending exact-build hardware verification.
+
 ## The chain
 
 1. **Firmware 1.3.0** runs `autorun/autorun.sh` from the SD card, but only if `autorun.check` matches.
@@ -20,7 +22,7 @@ On your own copy of SampQOL, in your browser ([installer/template.html](../insta
 - `qol-run.sh` also shows `hs/hs-splash.raw` for 2 s after SampQOL's own splash.
 - `hs/`: our files are added.
 
-It refuses to run if `mpcqol.so` isn't a supported version, if any pinned file was already changed, or if the add-ons are already installed.
+It refuses to run if `mpcqol.so` isn't a version the kit targets, if any pinned file was already changed, or if the add-ons are already installed.
 
 ## Files
 
@@ -41,9 +43,9 @@ It refuses to run if `mpcqol.so` isn't a supported version, if any pinned file w
 
 ### Effect presets
 
-`src/fx/hs_registry.c` wraps each HS LADSPA descriptor's instance, port-connect and cleanup callbacks while keeping the descriptor pointer unchanged. That gives the PRESETS page a safe lookup from the open effect handle to its live control ports. The descriptor tables are writable by design; the registry does not change process page protections.
+`src/fx/hs_registry.c` wraps each HS LADSPA descriptor's instance, port-connect and cleanup callbacks while keeping the descriptor pointer unchanged. That gives the PRESETS page a lookup from the open effect handle to its live control ports. The descriptor tables are writable by design; the registry does not change process page protections.
 
-Saving writes the live controls to a temporary `.new` file, flushes it, then renames it over the selected slot so an interrupted write cannot leave a half preset. Loading converts each saved real-unit value back to SampQOL's 0–1000 knob scale and feeds the controls through SampQOL's own `padmix_set` path, one at a time. That keeps the screen, project state and undo-aware host path in agreement. `HS_PRESETS_DIR` points at `MPC-Sample/Presets` even when track chains are unavailable.
+Saving writes the live controls to a temporary `.new` file, flushes it, then renames it over the selected slot, to avoid leaving a half preset if a write is interrupted. Loading converts each saved real-unit value back to SampQOL's 0–1000 knob scale and feeds the controls through SampQOL's own `padmix_set` path, one at a time. That keeps the screen, project state and undo-aware host path in agreement. `HS_PRESETS_DIR` points at `MPC-Sample/Presets` even when track chains are unavailable.
 
 ### Installer payload boundary
 
@@ -59,7 +61,7 @@ Needs Docker (on Apple Silicon the `gcc:12` image runs natively, and it's the sa
 
     ./build.sh                                  # builds addon/hs/*.so, then dist/henryskillz-mpc-sample-installer.html
     node installer/test_installer.mjs            # self-check on a synthetic SampQOL folder (runs in CI)
-    node installer/test_installer.mjs <SampQOL autorun folder> <out folder>   # real download, real add-ons (bootable; run ./build.sh first)
+    node installer/test_installer.mjs <SampQOL autorun folder> <out folder>   # real download, real add-ons (card output, unverified until boot-tested; run ./build.sh first)
 
 The FX self-checks (`src/fx/check-*.c`, `bench-*.c`) build on the same image.
 CI also builds and runs `check-registry.c`, which verifies descriptor identity, live control reads and cleanup without a shutdown crash.

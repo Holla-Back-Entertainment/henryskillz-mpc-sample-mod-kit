@@ -1,5 +1,7 @@
 # Build your own: add to SampQOL, or make your own mod
 
+> **Status, 2 Dec 2026.** This page describes how the kit is built. It is not a statement that any install is verified. Current device, firmware and download status is on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility). Recommended installs are pending exact-build hardware verification.
+
 This is for people who want to go further than installing the HS effects: write their own add-ons, or build their own MPC Sample mod from scratch.
 It's more technical than the [install guide](INSTALL-GUIDE.md), but it still starts with the rules.
 
@@ -31,7 +33,7 @@ His license file, name and start screen stay in place. The HS effects are entire
 
 ## How an MPC Sample mod starts
 
-All of this works on firmware **1.3.0 (1.3.0.12)** only.
+All of this applies to firmware **1.3.0 (1.3.0.12)** only.
 
 1. At start-up the firmware looks for an `autorun` folder on the SD card.
 2. It reads `autorun.json`, which names the script to run (normally `autorun.sh`).
@@ -39,7 +41,7 @@ All of this works on firmware **1.3.0 (1.3.0.12)** only.
    `autorun.check` is the SHA-256 (as hex text) of `autorun.json` + `autorun.sh` + a fixed firmware salt.
    The formula was published by [orrpunk-art/mpc-sample-root-ssh](https://github.com/orrpunk-art/mpc-sample-root-ssh).
    `tools/sign_autorun.py` in this repository writes it for you.
-4. If the check fails, the firmware skips the whole folder and the MPC starts stock. That's your safety net.
+4. If the check fails, the firmware skips the whole folder and the MPC starts stock. Do not rely on that alone: back up the card first.
 
 Everything runs from the card and from RAM. Nothing is written to the MPC's internal storage unless your own script does it, **so don't**.
 
@@ -61,7 +63,7 @@ Hooking SampQOL's internal functions ties your add-on to one SampQOL version. Ex
 
 You don't need SampQOL at all. Your own `autorun` folder can start anything you write.
 
-The smallest working mod is the starter card in this repo ([starter-card/autorun](../starter-card/autorun)). It shows a picture on the screen and restarts the normal MPC app:
+The smallest mod in this repo is the starter card ([starter-card/autorun](../starter-card/autorun)). It shows a picture on the screen and restarts the normal MPC app:
 
 ```text
 autorun/
