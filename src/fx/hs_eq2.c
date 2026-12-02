@@ -5,7 +5,7 @@
 
 #include "ladspa.h"
 #include "hs_eq2.h"
-#include "hs_eq2_curves.h"
+#include "hs_eq2_filters.h"
 
 enum { IL, IR, OL, OR, FIRST, PORTS = FIRST+EQ_COUNT, MAX_SECTIONS = 4, TAP = 2048 };
 struct section {
@@ -95,22 +95,31 @@ static void cutoff(struct section *b, int high, double w, double q)
     coefficients(b,gain,high ? -2*gain : 2*gain,gain,1+a+w2,2*(w2-1),1-a+w2);
 }
 
-static double bell_factor(int shape,double gain,double q,double f)
+/* Bell Shape: how the width follows the gain. The bell is the cookbook peaking biquad
+       H(s) = (s^2 + s A/Qe + 1) / (s^2 + s/(A Qe) + 1),  A = 10^(gain/40),  Qe = Q*f,
+   so its poles have Q = Qe*A and its zeros Q = Qe/A. With U = 10^(|gain|/40) >= 1,
+   f = U^e, one exponent for boosts and one for cuts:
+       e = -1 on a boost holds the poles at the knob's Q, on a cut the zeros (constant Q);
+       e = +1 on a boost holds the zeros, on a cut the poles;
+       e =  0 is the plain cookbook bell (Q measured at half the dB gain).
+   Equal exponents make a cut the exact inverse of the same boost. All shapes meet at
+   0 dB, so turning the gain through zero never jumps. */
+static const float bell_exp[9][2]={  /* {boost, cut}, in Bell Shape order */
+    {-1,-1},   /* CLASSIC SYM:  constant Q, cut mirrors boost */
+    {-1, 1},   /* CLASSIC ASYM: poles at Q both ways, i.e. 1 + (G-1)*bandpass */
+    {-.5f,-.5f}, /* PROP 1: narrows gently as the gain grows */
+    {.5f,.5f}, /* PROP 2 */
+    { 1, 1},   /* PROP 3: narrowest at high gain */
+    {-1, 0},   /* CONST Q ASYM: constant-Q boost, cookbook cut */
+    { 0,-1},   /* Q ASYM R: cookbook boost, constant-Q cut */
+    { 1,-1},   /* Q INVERT: zeros at Q both ways */
+    { 0, 0},   /* CONST Q NEW: cookbook bell */
+};
+
+static double bell_factor(int shape,double gain)
 {
-    /* The measured width changes with bell mode and gain. Interpolate in
-       log width, so the correction behaves smoothly between the AU sweeps. */
-    static const double gains[]={-20,-12,-6,-3,3,6,12,20};
-    int k=0;
-    while (k<6 && gain>gains[k+1]) ++k;
-    double t=(gain-gains[k])/(gains[k+1]-gains[k]);
-    const float *fit=eq_bell[shape];
-    static const double frequency[]={0,.0208333,.1041667,.2083333,.3125,.3958333,.475};
-    static const double width[]={1,1,.925,.726,.478,.278,.107};
-    int j=0;
-    while (j<5 && f>frequency[j+1]) ++j;
-    double h=(f-frequency[j])/(frequency[j+1]-frequency[j]);
-    return exp(log(fit[k])*(1-t)+log(fit[k+1])*t)*(q < .7 ? .985 : 1)
-        * (width[j]+h*(width[j+1]-width[j]));
+    shape=shape<0 ? 0 : shape>8 ? 8 : shape;
+    return pow(10,fabs(gain)*.025*bell_exp[shape][gain<0]);
 }
 
 static void response_band(struct band *b,const float *v,unsigned long rate)
@@ -128,14 +137,8 @@ static void response_band(struct band *b,const float *v,unsigned long rate)
     if (!count) return;
     double q=v[EB_Q], gain=v[EB_GAIN], w=warp(v[EB_FREQ],rate);
     if (type<=EQ_LPF) {
+        /* Sections from the analog prototypes in hs_eq2_filters.h, bilinear-transformed. */
         int family=(int)lroundf(v[EB_FAMILY]), hp=type==EQ_HPF, mode=hp ? 0 : 1, out=0;
-        if (n==1 && !hp && family!=1) {
-            /* The AU uses a less aggressive Nyquist zero for its 6 dB LPF. */
-            double pole=exp(-1.00054*2*atan(w));
-            double b0=(1-pole)/1.222107;
-            coefficients(&b->s[0],b0,.222107*b0,0,1,-pole,0);
-            return;
-        }
         if (n%2) {
             double p=eq_single[mode][family][n];
             cutoff(&b->s[out++],hp,hp ? w/p : w*p,0);
@@ -148,7 +151,7 @@ static void response_band(struct band *b,const float *v,unsigned long rate)
     } else {
         double w2=w*w, A=pow(10,gain*.025);
         if (type==EQ_BELL) {
-            double a=w/(q*bell_factor((int)lroundf(v[EB_BELL]),gain,q,fmin(.475,v[EB_FREQ]/rate)));
+            double a=w/(q*bell_factor((int)lroundf(v[EB_BELL]),gain));
             coefficients(&b->s[0],1+a*A+w2,2*(w2-1),1-a*A+w2,
                          1+a/A+w2,2*(w2-1),1-a/A+w2);
         } else {
@@ -337,7 +340,7 @@ static void run(LADSPA_Handle handle,unsigned long frames)
             double a=l; l=.5*(a+r); r=.5*(a-r);
         }
         if (s->parallel) {
-            /* The AU keeps pass filters and shelves in series. Bell bands
+            /* Pass filters and shelves stay in series. Bell bands
                sum their individual changes against the filtered dry signal. */
             for (int j=0;j<s->active_count;++j) {
                 struct band *b=s->active[j];

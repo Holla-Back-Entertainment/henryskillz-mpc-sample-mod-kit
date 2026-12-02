@@ -35,6 +35,15 @@ jobs:
         run: |
           gcc -O2 -Wall -Wextra -Werror -I. check-crush.c hs_crush.c hs_env.c -lm -o /tmp/check-crush
           /tmp/check-crush
+      - name: HS Para EQ shapes, filter tables and drawn curve
+        working-directory: src/fx
+        run: |
+          python tools/gen_eq_curves.py > /tmp/hs_eq2_filters.h
+          diff -u hs_eq2_filters.h /tmp/hs_eq2_filters.h
+          gcc -O2 -Wall -Wextra -Werror -I. check-eq2.c hs_eq2.c -lm -o /tmp/check-eq2
+          /tmp/check-eq2
+          gcc -O2 -Wall -Wextra -Werror -I. check-curve.c hs_eq2.c -lm -o /tmp/check-curve
+          /tmp/check-curve
       - name: Build and check LADSPA registry
         working-directory: src/fx
         run: |
