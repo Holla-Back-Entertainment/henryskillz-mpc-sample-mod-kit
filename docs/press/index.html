@@ -37,6 +37,8 @@ p{max-width:70ch}
 .bar nav a:hover{color:var(--fg)}
 .chipline{font:400 12px var(--mono);letter-spacing:.04em;color:var(--mute);margin-bottom:22px}
 .chipline b{color:var(--fg);font-weight:600}
+.chipline{max-width:none}
+.chipline span{white-space:nowrap}
 
 /* hero */
 .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-block:64px 48px}
@@ -181,7 +183,7 @@ table.stack td{display:block;border:0;padding:2px 0;white-space:normal}
     </figure>
   </div>
 
-  <p class="chipline"><b>SampQOL 0.3.0</b> · firmware <b>1.3.0.12</b> · a separate card for <b>1.4.0.7</b> · updated 2 Dec 2026</p>
+  <p class="chipline"><span><b>SampQOL 0.3.0</b></span> <span>· firmware <b>1.3.0.12</b></span> <span>· a separate card for <b>1.4.0.7</b></span> <span>· updated 2 Dec 2026</span></p>
   <dl class="spec">
     <div><dt>Effects</dt><dd>9 built<small>7 in the menu on SampQOL 0.3.0</small></dd></div>
     <div><dt>Install</dt><dd>Web page<small>about 15 minutes</small></dd></div>
@@ -291,6 +293,7 @@ table.stack td{display:block;border:0;padding:2px 0;white-space:normal}
   <span class="eyebrow">04 · Install</span>
   <h2>Effects kit on 1.3: five steps, about 15 minutes</h2>
   <div class="install">
+    <div>
     <ol class="steps">
       <li><div><b>Back up</b> everything on your SD card to your computer.</div></li>
       <li><div><b>Download</b> <code>SampQOL-OS-v0.3.0.zip</code> from the <a href="https://github.com/snarebes/SampQOL-OS/releases">official SampQOL page</a>.</div></li>
@@ -298,16 +301,17 @@ table.stack td{display:block;border:0;padding:2px 0;white-space:normal}
       <li><div><b>Unzip it.</b> If the card already has an <code>autorun</code> folder, rename it to <code>autorun-old</code>, then copy the new <code>autorun</code> folder to the top level of the card.</div></li>
       <li><div><b>Eject</b> the card, put it in the MPC, switch on and press B1 to start.</div></li>
     </ol>
+    <table class="stack">
+      <thead><tr><th>You need</th><th>Detail</th></tr></thead>
+      <tbody>
+      <tr><td>MPC Sample</td><td>Firmware 1.3.0.12 for this effects kit. Firmware 1.4.0.7 uses the plug-and-play card in section 01.</td></tr>
+      <tr><td>SD card</td><td>exFAT</td></tr>
+      <tr><td>Computer</td><td>Mac or Windows with a web browser</td></tr>
+      <tr><td>SampQOL OS</td><td>Version 0.3.0, free from Snare Bes. Not bundled.</td></tr>
+      </tbody></table>
+    </div>
     <figure class="shot"><a href="../install/"><img src="img/installer-page.png" alt="The installer page, open in a browser"></a><figcaption class="cap">The installer, as it looks today</figcaption></figure>
   </div>
-  <table class="stack">
-    <thead><tr><th>You need</th><th>Detail</th></tr></thead>
-    <tbody>
-    <tr><td>MPC Sample</td><td>Firmware 1.3.0.12 for this effects kit. Firmware 1.4.0.7 uses the plug-and-play card in section 01.</td></tr>
-    <tr><td>SD card</td><td>exFAT</td></tr>
-    <tr><td>Computer</td><td>Mac or Windows with a web browser</td></tr>
-    <tr><td>SampQOL OS</td><td>Version 0.3.0, free from Snare Bes. Not bundled.</td></tr>
-    </tbody></table>
 </div></section>
 
 <section id="status"><div class="wrap">
