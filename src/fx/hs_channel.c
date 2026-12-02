@@ -4,7 +4,6 @@
 #include <string.h>
 
 #include "hs_channel.h"
-#include "hs_channel_cal.h"
 
 enum { LEFT_IN, RIGHT_IN, LEFT_OUT, RIGHT_OUT, FIRST_CONTROL };
 enum { HP_1, HP_2, LP, LOW, LOW_MID, HIGH_MID, HIGH, DS_HP, DS_SHELF, FILTER_COUNT };
@@ -20,14 +19,13 @@ struct channel {
     float *ports[FIRST_CONTROL + CH_COUNT];
     float parameters[CH_COUNT];
     struct biquad filters[FILTER_COUNT];
-    float comp_env, gate_env, comp_reduction, gate_reduction, comp_g1, comp_g2, comp_charge;
+    float comp_env, gate_env, comp_reduction, gate_reduction;
     int gate_open, gate_hold_left, gate_hold;
     float gate_depth;
     float ds_env, ds_reduction, ds_attack, ds_release, ds_shelf_db;
     int ds_tick, ds_band;
     float input, drive, output;
-    float comp_attack1, comp_attack2, comp_offset, comp_knee;
-    float comp_charge_on, comp_charge_off, comp_release_dial_ms;
+    float comp_attack, comp_release, comp_knee;
     float gate_step, gate_release, detector_decay;
     float comp_threshold, comp_floor, comp_slope, gate_threshold, gate_close;
     unsigned configured;
@@ -186,119 +184,59 @@ static float preamp(float x, float drive)
     return x + drive * (y * (1.18f * 1.18f / k) - x);
 }
 
-/* ---- Reference calibration lookups; tables in hs_channel_cal.h ---- */
-#define LEN(a) ((int)(sizeof (a) / sizeof *(a)))
-static float lerp(float a, float b, float t) { return a + (b - a) * t; }
-
-static int locate(const float *x, int n, float v, float *t)
-{
-    if (v <= x[0]) { *t = 0; return 0; }
-    if (v >= x[n - 1]) { *t = 1; return n - 2; }
-    int i = 0;
-    while (v > x[i + 1]) ++i;
-    *t = (v - x[i]) / (x[i + 1] - x[i]);
-    return i;
-}
-
-/* real centre = dial x ratio, interpolated over dial frequency and |gain| (6 / 15 dB rows) */
-static float cal_fc(const float *x, const float *g6, const float *g15, int n, float hz, float db)
-{
-    float t, tg = fminf(fmaxf((fabsf(db) - 6) / 9, 0), 1);
-    int i = locate(x, n, logf(hz), &t);
-    return hz * lerp(lerp(g6[i], g6[i + 1], t), lerp(g15[i], g15[i + 1], t), tg);
-}
-
-/* table[f][gain] */
-static float cal_2d(const float *fx, int nf, const float *table, float hz, float db)
-{
-    float tf, tg;
-    int i = locate(fx, nf, logf(hz), &tf), j = locate(cal_gains, 3, fabsf(db), &tg);
-    const float *a = table + i * 3, *b = table + (i + 1) * 3;
-    return lerp(lerp(a[j], a[j + 1], tg), lerp(b[j], b[j + 1], tg), tf);
-}
-
-/* table[f][q][gain] */
-static float cal_3d(const float *fx, int nf, const float *qx, const float *table, float hz, float q, float db)
-{
-    float tf, tq, tg, v[2][2];
-    int i = locate(fx, nf, logf(hz), &tf), k = locate(qx, 3, logf(q), &tq), j = locate(cal_gains, 3, fabsf(db), &tg);
-    for (int a = 0; a < 2; ++a)
-        for (int b = 0; b < 2; ++b) {
-            const float *r = table + ((i + a) * 3 + (k + b)) * 3;
-            v[a][b] = lerp(r[j], r[j + 1], tg);
-        }
-    return lerp(lerp(v[0][0], v[0][1], tq), lerp(v[1][0], v[1][1], tq), tf);
-}
-
-#define TUNE_OUTER(f, shape, tag, hz, db, rate) \
-    tune(f, shape, cal_fc(tag##_fc_x, tag##_fc_g6, tag##_fc_g15, LEN(tag##_fc_x), hz, db), \
-         (db) * cal_2d(tag##_qg_f, LEN(tag##_qg_f), tag##_g_ratio, hz, db), \
-         cal_2d(tag##_qg_f, LEN(tag##_qg_f), tag##_q, hz, db), rate, (db) != 0)
-#define TUNE_MID(f, tag, hz, q, db, rate) \
-    tune(f, BELL, cal_fc(tag##_fc_x, tag##_fc_g6, tag##_fc_g15, LEN(tag##_fc_x), hz, db), \
-         (db) * cal_3d(tag##_qg_f, LEN(tag##_qg_f), tag##_qg_q, tag##_g_ratio, hz, q, db), \
-         (q) * cal_3d(tag##_qg_f, LEN(tag##_qg_f), tag##_qg_q, tag##_q_ratio, hz, q, db), rate, (db) != 0)
+/* Nominal tuning: every filter sits exactly where its dial says (RBJ cookbook biquads).
+ * The outer bands use a fixed width: Q 0.7071 for shelves (no overshoot), Q 1 for bells. */
+#define SHELF_Q 0.7071f
+#define OUTER_BELL_Q 1.0f
+/* Compressor: threshold in dBFS, slope 1 - 1/ratio, soft knee SOFT_KNEE_DB wide (quadratic),
+ * one-pole attack and release on the gain reduction. Gate: opens at the threshold dial,
+ * closes GATE_HYSTERESIS_DB lower, holds GATE_HOLD_MS, then falls with the release dial as
+ * its time constant to Range dB down. */
+#define SOFT_KNEE_DB 6.0f
+#define HARD_KNEE_DB 0.5f
+#define COMP_ATTACK_MS 10.0f
+#define COMP_FAST_ATTACK_MS 1.0f
+#define GATE_HYSTERESIS_DB 3.0f
+#define GATE_HOLD_MS 20.0f
 
 static void configure(struct channel *s, const float *p)
 {
     float rate = s->rate;
-    /* The 242 high pass is third order. The 12 dB/octave low pass
-     * remains second order. The outer bell bands use the documented Q 1.3. */
+    /* The high pass is third-order Butterworth (one pole plus a Q 1 pair) at the dial.
+     * The 12 dB/octave low pass is second-order Butterworth at the dial. */
     int hp_on = p[CH_HP] > 20.01f;
-    float t, hp = p[CH_HP], lp = p[CH_LP];
-    int i = locate(hp_fc_x, LEN(hp_fc_x), logf(hp), &t);  /* real corner for this dial position */
-    hp *= lerp(hp_fc_ratio[i], hp_fc_ratio[i + 1], t);
-    i = locate(lp_fc_x, LEN(lp_fc_x), logf(lp), &t);
-    lp *= lerp(lp_fc_ratio[i], lp_fc_ratio[i + 1], t);
-    tune(&s->filters[HP_1], HIGH_PASS_ONE_POLE, hp, 0, 1, rate, hp_on);
-    tune(&s->filters[HP_2], HIGH_PASS, hp, 0, 1, rate, hp_on);
-    tune(&s->filters[LP], LOW_PASS, lp, 0, .7071f, rate, p[CH_LP] < 15999);
-    /* Bands are placed where the reference plugin puts them for each dial position:
-     * measured centre, width and gain, not the dial values (see hs_channel_cal.h). */
-    if (p[CH_LF_BELL] >= .5f) TUNE_OUTER(&s->filters[LOW], BELL, lfb, p[CH_LF_HZ], p[CH_LF_DB], rate);
-    else TUNE_OUTER(&s->filters[LOW], LOW_SHELF, lfs, p[CH_LF_HZ], p[CH_LF_DB], rate);
-    TUNE_MID(&s->filters[LOW_MID], lmf, p[CH_LM_HZ], p[CH_LM_Q], p[CH_LM_DB], rate);
-    TUNE_MID(&s->filters[HIGH_MID], hmf, p[CH_HM_HZ], p[CH_HM_Q], p[CH_HM_DB], rate);
-    if (p[CH_HF_BELL] >= .5f) TUNE_OUTER(&s->filters[HIGH], BELL, hfb, p[CH_HF_HZ], p[CH_HF_DB], rate);
-    else TUNE_OUTER(&s->filters[HIGH], HIGH_SHELF, hfs, p[CH_HF_HZ], p[CH_HF_DB], rate);
+    tune(&s->filters[HP_1], HIGH_PASS_ONE_POLE, p[CH_HP], 0, 1, rate, hp_on);
+    tune(&s->filters[HP_2], HIGH_PASS, p[CH_HP], 0, 1, rate, hp_on);
+    tune(&s->filters[LP], LOW_PASS, p[CH_LP], 0, .7071f, rate, p[CH_LP] < 15999);
+    int lf_bell = p[CH_LF_BELL] >= .5f, hf_bell = p[CH_HF_BELL] >= .5f;
+    tune(&s->filters[LOW], lf_bell ? BELL : LOW_SHELF, p[CH_LF_HZ], p[CH_LF_DB],
+         lf_bell ? OUTER_BELL_Q : SHELF_Q, rate, p[CH_LF_DB] != 0);
+    tune(&s->filters[LOW_MID], BELL, p[CH_LM_HZ], p[CH_LM_DB], p[CH_LM_Q], rate, p[CH_LM_DB] != 0);
+    tune(&s->filters[HIGH_MID], BELL, p[CH_HM_HZ], p[CH_HM_DB], p[CH_HM_Q], rate, p[CH_HM_DB] != 0);
+    tune(&s->filters[HIGH], hf_bell ? BELL : HIGH_SHELF, p[CH_HF_HZ], p[CH_HF_DB],
+         hf_bell ? OUTER_BELL_Q : SHELF_Q, rate, p[CH_HF_DB] != 0);
     s->input = db_gain(p[CH_INPUT]);
     s->drive = p[CH_DRIVE] / 100;
     s->output = db_gain(p[CH_OUTPUT] + p[CH_MAKEUP]);
-    /* Static curve and timing fitted to the reference plugin: one wide quadratic knee per ratio
-     * (ratio 20 = the reference infinity), threshold moving 0.83 dB per dial dB, and a
-     * two-stage smoother with a program-dependent release (see dynamics()) blended COMP_BLEND : 1-COMP_BLEND. */
-    float tr;
-    int ri = locate(comp_ratio_x, LEN(comp_ratio_x), logf(fmaxf(p[CH_COMP_RATIO], 1)), &tr);
-    int fast = p[CH_COMP_FAST] >= .5f;
-    s->comp_slope = lerp(comp_slope[ri], comp_slope[ri + 1], tr);
-    s->comp_knee = p[CH_COMP_HARD] >= .5f ? 0.5f : lerp(comp_knee_db[ri], comp_knee_db[ri + 1], tr);
-    s->comp_threshold = lerp(comp_thresh_off[ri], comp_thresh_off[ri + 1], tr) - 20
-        + COMP_THRESH_PER_DIAL * (p[CH_COMP_THRESHOLD] + 20);
-    s->comp_offset = fast ? COMP_FAST_LEVEL_DB : 0;
-    s->comp_floor = db_gain(s->comp_threshold - s->comp_offset - s->comp_knee * 0.5f);
-    s->comp_attack1 = time_coefficient(fast ? COMP_FAST_ATTACK_MS : COMP_ATTACK1_MS, rate);
-    s->comp_attack2 = time_coefficient(fast ? COMP_FAST_ATTACK_MS : COMP_ATTACK2_MS, rate);
-    /* Program-dependent release: a charge (0..1) builds while compressing and drains when not;
-     * it blends the release from COMP_RELEASE_FAST_MS (short hits) to the dial-scaled time (held). */
-    s->comp_charge_on = time_coefficient(fmaxf(COMP_CHARGE_ON_MS + COMP_CHARGE_ON_PER_DIAL * p[CH_COMP_RELEASE], 50), rate);
-    s->comp_charge_off = time_coefficient(COMP_CHARGE_OFF_MS, rate);
-    s->comp_release_dial_ms = COMP_RELEASE_PER_DIAL * p[CH_COMP_RELEASE];
-    i = locate(gate_open_x, LEN(gate_open_x), p[CH_GATE_THRESHOLD], &t);  /* real opening level per dial */
-    s->gate_threshold = lerp(gate_open_db[i], gate_open_db[i + 1], t);
-    float hysteresis = 2 + 6 * (10 - p[CH_GATE_THRESHOLD]) / 40;
-    s->gate_close = s->gate_threshold - hysteresis;
+    s->comp_slope = 1 - 1 / fmaxf(p[CH_COMP_RATIO], 1);
+    s->comp_knee = p[CH_COMP_HARD] >= .5f ? HARD_KNEE_DB : SOFT_KNEE_DB;
+    s->comp_threshold = p[CH_COMP_THRESHOLD];
+    s->comp_floor = db_gain(s->comp_threshold - s->comp_knee * 0.5f);
+    s->comp_attack = time_coefficient(p[CH_COMP_FAST] >= .5f ? COMP_FAST_ATTACK_MS : COMP_ATTACK_MS, rate);
+    s->comp_release = time_coefficient(p[CH_COMP_RELEASE], rate);
+    s->gate_threshold = p[CH_GATE_THRESHOLD];
+    s->gate_close = s->gate_threshold - GATE_HYSTERESIS_DB;
     s->gate_step = (p[CH_GATE_FAST] >= .5f ? 400000 : 20000) / rate;
-    i = locate(gate_rel_x, LEN(gate_rel_x), logf(p[CH_GATE_RELEASE]), &t);  /* real hold + fall per release dial */
-    s->gate_hold = (int)(lerp(gate_hold_ms[i], gate_hold_ms[i + 1], t) * rate / 1000);
-    s->gate_release = time_coefficient(lerp(gate_tau_ms[i], gate_tau_ms[i + 1], t), rate);
-    s->gate_depth = GATE_DEPTH_PER_RANGE * p[CH_GATE_RANGE];
+    s->gate_hold = (int)(GATE_HOLD_MS * rate / 1000);
+    s->gate_release = time_coefficient(p[CH_GATE_RELEASE], rate);
+    s->gate_depth = p[CH_GATE_RANGE];
     tune(&s->filters[DS_HP], HIGH_PASS, p[CH_DS_FREQ], 0, .7071f, rate, 1);
     s->ds_attack = time_coefficient(.5f, rate);
     s->ds_release = time_coefficient(60, rate);
     if (p[CH_DS_RANGE] == 0) s->ds_reduction = 0;
     tune(&s->filters[DS_SHELF], HIGH_SHELF, p[CH_DS_FREQ], -s->ds_reduction, .7071f, rate, 1);
     s->ds_shelf_db = s->ds_reduction;
-    if (s->comp_slope == 0) s->comp_reduction = s->comp_g1 = s->comp_g2 = 0;
+    if (s->comp_slope == 0) s->comp_reduction = 0;
     if (p[CH_GATE_RANGE] == 0) {
         s->gate_open = 0;
         s->gate_reduction = 0;
@@ -314,24 +252,12 @@ static float dynamics(struct channel *s, float peak)
         s->comp_env = fmaxf(peak, s->comp_env * s->detector_decay);
         float target = 0;
         if (s->comp_env > s->comp_floor) {
-            float over = 20 * log10f(s->comp_env) + s->comp_offset - s->comp_threshold;
+            float over = 20 * log10f(s->comp_env) - s->comp_threshold;
             float half = s->comp_knee * 0.5f;  /* quadratic knee, comp_knee dB wide */
             target = s->comp_slope * (over >= half ? over : (over + half) * (over + half) / (2 * s->comp_knee));
         }
-        float on = target > 0.5f;
-        s->comp_charge += (on - s->comp_charge) * (on > s->comp_charge ? s->comp_charge_on : s->comp_charge_off);
-        if (target > s->comp_g1 && target > s->comp_g2) {
-            s->comp_g1 += (target - s->comp_g1) * s->comp_attack1;
-            s->comp_g2 += (target - s->comp_g2) * s->comp_attack2;
-        } else {  /* ponytail: per-sample powf/expm1f while releasing; table it if the Sample's CPU complains */
-            float release_ms = fmaxf(COMP_RELEASE_FAST_MS + (s->comp_release_dial_ms - COMP_RELEASE_FAST_MS)
-                                     * powf(s->comp_charge, COMP_CHARGE_EXP), 1);
-            s->comp_g1 += (target - s->comp_g1)
-                * (target > s->comp_g1 ? s->comp_attack1 : time_coefficient(release_ms, s->rate));
-            s->comp_g2 += (target - s->comp_g2)
-                * (target > s->comp_g2 ? s->comp_attack2 : time_coefficient(release_ms * COMP_RELEASE2_X, s->rate));
-        }
-        s->comp_reduction = COMP_BLEND * s->comp_g1 + (1 - COMP_BLEND) * s->comp_g2;
+        s->comp_reduction += (target - s->comp_reduction)
+            * (target > s->comp_reduction ? s->comp_attack : s->comp_release);
     }
     if (p[CH_GATE_RANGE] > 0) {
         s->gate_env = fmaxf(peak, s->gate_env * s->detector_decay);
@@ -402,7 +328,7 @@ static void activate(LADSPA_Handle handle)
     struct channel *s = handle;
     memset(s->filters, 0, sizeof s->filters);
     s->comp_env = s->gate_env = 0;
-    s->comp_reduction = s->gate_reduction = s->comp_g1 = s->comp_g2 = s->comp_charge = 0;
+    s->comp_reduction = s->gate_reduction = 0;
     s->gate_open = s->gate_hold_left = 0;
     s->ds_env = s->ds_reduction = 0;
     s->configured = 0;
@@ -456,8 +382,7 @@ static void run(LADSPA_Handle handle, unsigned long frames)
     /* Drop inaudible filter and detector residue once per block. */
     if (!(s->comp_env >= 1e-20f && isfinite(s->comp_env))) s->comp_env = 0;
     if (!(s->gate_env >= 1e-20f && isfinite(s->gate_env))) s->gate_env = 0;
-    if (!(s->comp_charge >= 1e-20f && isfinite(s->comp_charge))) s->comp_charge = 0;
-    if (!(s->comp_reduction >= 1e-20f && isfinite(s->comp_reduction))) s->comp_reduction = s->comp_g1 = s->comp_g2 = 0;
+    if (!(s->comp_reduction >= 1e-20f && isfinite(s->comp_reduction))) s->comp_reduction = 0;
     if (!(s->gate_reduction >= 1e-20f && isfinite(s->gate_reduction))) s->gate_reduction = 0;
     if (!(s->ds_env >= 1e-20f && isfinite(s->ds_env))) s->ds_env = 0;
     if (!(s->ds_reduction >= 1e-20f && isfinite(s->ds_reduction))) s->ds_reduction = 0;
