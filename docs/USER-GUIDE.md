@@ -1,5 +1,7 @@
 # How to use HenrySkillz D.S.B
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 This guide shows how to use everything the kit adds to your MPC Sample, one button at a time.
 It assumes the kit is already installed. If it isn't, start with the [step-by-step install guide](INSTALL-GUIDE.md).
 

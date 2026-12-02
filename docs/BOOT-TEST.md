@@ -1,5 +1,7 @@
 # MPC Sample boot test
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 Use a **spare exFAT SD card**. Do not use your main card for this first test.
 
 ## Before you start

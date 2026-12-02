@@ -1,6 +1,8 @@
 # Undo and recovery
 
-Read this before you install. Everything here is safe and needs no tools.
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
+Read this before you install. Nothing here needs tools.
 
 ## The one rule
 
