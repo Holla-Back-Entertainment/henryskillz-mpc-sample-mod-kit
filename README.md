@@ -183,7 +183,7 @@ DJ, producer and creative from Melbourne. Ableton Live and an Akai MPC.
 - TikTok: [@henryskillzau](https://www.tiktok.com/@henryskillzau)
 - Spotify: [Henry Skillz](https://open.spotify.com/artist/1zC2DSxilYhhqyojCBerYl)
 - Mixcloud: [DJ sets](https://www.mixcloud.com/incredibleskillz/)
-- Email: [henryskillz@spacely.clothing](mailto:henryskillz@spacely.clothing)
+- Email: [djskillz@me.com](mailto:djskillz@me.com)
 
 **Digging for samples?** [Crate Source](https://crate-source.app) is Henry's crate-digging app: find a record, chop it, load it onto your MPC.
 
