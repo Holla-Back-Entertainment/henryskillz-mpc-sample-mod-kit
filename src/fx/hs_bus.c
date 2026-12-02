@@ -5,7 +5,7 @@
 
 #include "ladspa.h"
 #include "hs_bus.h"
-#include "hs_bus_curve.h"
+#include "hs_bus_law.h"
 
 enum { IL, IR, OL, OR, FIRST, PORTS = FIRST + BUS_COUNT };
 struct biquad { float b0,b1,b2,a1,a2, z1[2],z2[2]; };
@@ -104,7 +104,7 @@ static void configure(struct bus *s, const float *v)
     /* BUS_BYPASS stays a port so old projects load, but is ignored: the one Bypass is SampQOL's B3. */
     float hp = v[BUS_HPF] < 10.0f ? 0 : fmaxf(20.0f, v[BUS_HPF]);
     if (!s->ready || hp != s->hp) {
-        /* The reference detector rejects bass at about 12 dB/oct. */
+        /* Two-pole (12 dB/oct) high-pass on the detector only. */
         if (hp) {
             float w = 5.71769862953f * hp/s->rate;
             float c = cosf(w), a = .707106781f*sinf(w), gain = 1/(1+a);

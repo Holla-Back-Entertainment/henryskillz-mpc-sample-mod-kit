@@ -245,7 +245,7 @@ A bus compressor for gluing drums or a whole beat together, with a sidechain hig
 **COMPRESS**
 | Knob | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Threshold | -20 to +20 dB | Lower means more compression. |
+| K1 | Threshold | -20 to +20 dB | Lower means more compression. Each dB on the knob moves the threshold 1.2 dB: -20 is about -42 dBFS, 0 is -18 dBFS, +20 is above full scale. The knee is 6 dB wide. |
 | K2 | Ratio | 1.5:1, 2:1, 3:1, 4:1, 10:1, 20:1, X | How hard it compresses. |
 | K3 | Make-Up | -5 to +15 dB | Level after compression. |
 
@@ -269,7 +269,7 @@ A bus compressor for gluing drums or a whole beat together, with a sidechain hig
 
 **Bypass:** **B3**.
 
-If it doesn't work: Threshold starts at the top of its range, where it does very little. Turn **K1** down.
+If it doesn't work: Threshold starts at the top of its range, where it does nothing. Turn **K1** down.
 
 ---
 
