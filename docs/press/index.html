@@ -72,6 +72,10 @@ h1{font-size:clamp(34px,5.2vw,58px);line-height:1.05;margin:14px 0 20px}
 .boot h3{font-size:18px;margin:4px 0 6px}
 .boot p{color:var(--soft);font-size:15px}
 
+.model{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.model figure{margin:0;min-width:0}
+.model img,.model video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#000}
+@media(max-width:720px){.model{grid-template-columns:1fr}}
 /* sections */
 section{padding-block:64px;border-top:4px solid var(--redfill)}
 section>.wrap>.eyebrow{margin-bottom:10px}
@@ -214,6 +218,16 @@ table.stack td{display:block;border:0;padding:2px 0;white-space:normal}
     </div>
   </div>
 </div>
+
+<section id="model"><div class="wrap">
+  <span class="eyebrow">3D model</span>
+  <h2>The D.S.B PBW, modelled in Blender</h2>
+  <p>A 3D model of the D.S.B Portable Beat Workstation. It is a render, not a photo of a finished unit, and it is not a product announcement.</p>
+  <div class="model">
+    <figure><img src="img/dsb-3d-hero.png" width="1122" height="1402" loading="lazy" alt="Blender render of the D.S.B PBW with a pad grid, three knobs, a colour screen and LED meters"><figcaption class="cap">Hero render, Blender</figcaption></figure>
+    <figure><video controls muted loop playsinline preload="none" poster="img/dsb-3d-hero.png" aria-label="Turntable of the D.S.B PBW 3D model"><source src="img/dsb-3d-turntable.mp4" type="video/mp4"></video><figcaption class="cap">Turntable, Blender</figcaption></figure>
+  </div>
+</div></section>
 
 <section id="compatibility"><div class="wrap">
   <span class="eyebrow">01 · Compatibility and downloads</span>
