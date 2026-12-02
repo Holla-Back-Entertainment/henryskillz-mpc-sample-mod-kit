@@ -1,7 +1,8 @@
 # Install guide, step by step
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 This guide assumes you have never modded anything. Follow it in order and don't skip the backup.
-It takes about 15 minutes.
 
 **You need:**
 - An Akai **MPC Sample** on firmware **1.3.0** (1.3.0.12)
@@ -28,7 +29,7 @@ This kit, and SampQOL itself, only run on firmware **1.3.0** (1.3.0.12). Not sur
 2. Make a folder on your computer called `MPC card backup` with today's date.
 3. Copy **everything** on the SD card into that folder.
 
-Your projects and samples are now safe whatever happens.
+You now have a copy of your projects and samples.
 SampQOL's own manual warns that a failed project load can delete samples, so keep making backups.
 
 ## Step 3. Make sure the card is exFAT
@@ -48,9 +49,9 @@ Then copy your backup back onto the card.
 ## Step 4. Download SampQOL 0.3.0 (from its author)
 
 1. Go to the [official SampQOL OS releases page](https://github.com/snarebes/SampQOL-OS/releases).
-2. Find **v0.3.0** (the latest) and, under *Assets*, click **`SampQOL-OS-v0.3.0.zip`**.
+2. Find **v0.3.0** and, under *Assets*, click **`SampQOL-OS-v0.3.0.zip`**.
 
-0.3.0 passed a power-off cold boot and the full feature checks on a real MPC Sample on 18 Nov 2026. Older versions are not accepted.
+Older versions are not accepted. SampQOL 0.4.x is unverified with the HS effects. The 18 Nov 2026 test of 0.3.0 is a historical record: see [Compatibility](COMPATIBILITY.md).
 
 Get it only from that page. It's the author's official download, and the installer checks it's the exact file.
 

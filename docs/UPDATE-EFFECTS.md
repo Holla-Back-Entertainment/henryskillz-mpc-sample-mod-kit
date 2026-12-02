@@ -1,5 +1,7 @@
 # Update just the effects
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 Already installed the kit? You only need the new effect files. No SampQOL download, no reinstall, and your projects stay as they are.
 
 **Only for cards installed from the installer with SampQOL 0.3.0.** The HS effects do not work on SampQOL 0.4.x yet, and this update will not add them.
@@ -22,7 +24,7 @@ The new effects are in the insert effects list with the others. The menu has 40 
 
 Stems is not part of this update. To add Stems, run the [installer](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/install/) again from a fresh SampQOL download with **Add Stems** ticked: Stems needs one more line in SampQOL's start script, and that file is part of the signed check.
 
-## Why this is safe to do
+## What this changes
 
 The card's start-up check only covers SampQOL's own files and its start script. The files in `autorun/hs` are copied to memory at start-up and are not part of that check, so replacing them needs no re-signing. Nothing is written to the MPC itself.
 

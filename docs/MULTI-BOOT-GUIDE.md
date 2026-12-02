@@ -1,5 +1,7 @@
 # Multi-boot guide: more than one OS on your MPC Sample
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 Use this if your card already runs another OS, or you want several on one card. **D.S.B Boot** is the menu: pick an OS at power-on.
 
 **Before you start:** back up the whole SD card. Firmware must be 1.3.0 (1.3.0.12). Card must be exFAT.

@@ -1,5 +1,7 @@
 # FAQ
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 ### Can this break my MPC?
 It doesn't change anything inside the MPC. Everything runs from the SD card and is gone when you switch off.
 Without the card, the MPC starts exactly as stock. The real risk is to your projects and samples, which is why the guide starts with a backup.
