@@ -4,23 +4,24 @@
 
 # HenrySkillz D.S.B (Drums. Sample. Bass.) for the MPC Sample
 
-**Nine studio effects for the Akai MPC Sample, installed from a web page in about 15 minutes.**
-No coding, no terminal, no apps to install, no AI tools. Free.
+**Nine insert effects for the Akai MPC Sample, with workflow tools around them.**
 
-### [See the press page](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/) with every screenshot and detail.
+> **Status, 2 Dec 2026: check before you prepare a card.** Recommended installs are pending exact-build hardware verification. HS FX support on firmware 1.3.0.12 with SampQOL 0.4.2 is unverified. Current device, firmware and download status is on **[henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility)**.
+
+### [Check status and compatibility](https://www.henryskillz.com/dsb#compatibility) · [Press page](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/)
 
 Made by [Henry Skillz](https://www.henryskillz.com) in Melbourne. Built on top of [SampQOL OS](https://github.com/snarebes/SampQOL-OS) by **Snare Bes**.
 
-### [Open the installer](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/install/) · [How to use it](docs/USER-GUIDE.md) · [Compatibility](docs/COMPATIBILITY.md) · [Step-by-step guide](docs/INSTALL-GUIDE.md) · [Update just the effects](docs/UPDATE-EFFECTS.md) · [FAQ](docs/FAQ.md) · [Undo it](docs/RECOVERY.md)
+### [How to use it](docs/USER-GUIDE.md) · [Compatibility](docs/COMPATIBILITY.md) · [Step-by-step guide](docs/INSTALL-GUIDE.md) · [Update just the effects](docs/UPDATE-EFFECTS.md) · [FAQ](docs/FAQ.md) · [Undo it](docs/RECOVERY.md)
 
 <img src="assets/henryskillz-splash-preview.png" width="320" alt="HenrySkillz start screen on the MPC Sample: DRUMS SAMPLE BASS">
 
 > **Unofficial.** Not made, endorsed or supported by Akai Professional, inMusic or the SampQOL author.
 > Everything runs from the SD card. Switch off and take the card out, and the MPC is stock again.
 
-> **SampQOL 0.3.0:** this version targets the latest SampQOL only. Its installer output (pristine official 0.3.0 package) passed a power-off cold boot and the full feature checks on Henry's MPC Sample on 18 Nov 2026: boot, insert menu (7 HS effects on 0.3.0), editors, presets, mixer strips, header bar, EQ grid, SEQ/METERS, browser tags, Stems and an old project.
+> **Historical test record, SampQOL 0.3.0.** This does not establish support for SampQOL 0.4.x or for your unit. The installer output (pristine official 0.3.0 package) passed a power-off cold boot and the full feature checks on Henry's MPC Sample on 18 Nov 2026: boot, insert menu (7 HS effects on 0.3.0), editors, presets, mixer strips, header bar, EQ grid, SEQ/METERS, browser tags, Stems and an old project.
 >
-> **Earlier builds:** v0.7.x was tested on SampQOL 0.2.0, which the installer no longer accepts. The HS Tools card for stock firmware booted on the same unit on 15 Nov 2026 with all its tools working. Every unit and card is different, so **back up your card first**, and [report anything odd](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues).
+> **Earlier builds (historical):** v0.7.x was tested on SampQOL 0.2.0, which the installer no longer accepts. The HS Tools card for stock firmware booted on the same unit on 15 Nov 2026 with all its tools working. Every unit and card is different, so **back up your card first**, and [report anything odd](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues).
 
 ---
 
@@ -82,7 +83,7 @@ Plus live displays for the stock effects while you turn the knobs, a dB/Hz grid 
 |---|---|
 | ![Eight per-effect preset slots with slot 5 selected and the load and save controls shown](assets/screens/hs-presets.png) | ![HS Channel Strip DESS page showing Frequency, Threshold and Range, with SHIFT for the Mode row](assets/screens/hs-channel-deesser.png) |
 
-These are real 320×240 captures from the MPC Sample emulator running the public installer output:
+These are historical 320×240 captures from the MPC Sample emulator. They show HS FX running in SampQOL and do not establish support for SampQOL 0.4.2:
 
 ![Insert effects list showing the HS effects](assets/screens/hs-effects-list.png)
 
@@ -111,7 +112,7 @@ Every picture in this section is an emulator capture.
 - An **Akai MPC Sample** on firmware **1.3.0** (1.3.0.12)
 - An **exFAT SD card**
 - A **Mac or Windows** computer with a web browser
-- **SampQOL OS 0.3.0** (the latest), downloaded free from [Snare Bes's official page](https://github.com/snarebes/SampQOL-OS/releases). Older SampQOL versions are no longer accepted. 0.3.0 passed a power-off cold boot and the full feature checks on a real MPC Sample on 18 Nov 2026.
+- **SampQOL OS 0.3.0**, downloaded free from [Snare Bes's official page](https://github.com/snarebes/SampQOL-OS/releases). Older SampQOL versions are no longer accepted, and SampQOL 0.4.x is unverified.
 
 **On firmware 1.4?** This kit is for firmware 1.3.0 (1.3.0.12) only. See the [FAQ](docs/FAQ.md#my-sample-is-on-firmware-14-can-i-use-this).
 
@@ -125,7 +126,9 @@ Every picture in this section is an emulator capture.
 - Boot Thingy: to open its menu, wait for the splash with the SHIFT light on, then press SHIFT. Holding it from power-on is missed and the MPC boots Stock. From Stock, SHIFT + Pad 16 opens the menu.
 - Boot Thingy: nothing is written to the MPC itself. Pick Stock in the menu, or power off and take the card out.
 
-## Install in 5 steps
+## Install steps (documentation for an unverified install)
+
+Check the exact setup and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) first. These steps are documentation. Recommended installs are pending exact-build hardware verification.
 
 1. **Back up** everything on your SD card to your computer.
 2. **Download** `SampQOL-OS-v0.3.0.zip` from the [official SampQOL page](https://github.com/snarebes/SampQOL-OS/releases).
