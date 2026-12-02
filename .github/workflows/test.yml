@@ -35,6 +35,12 @@ jobs:
         run: |
           gcc -O2 -Wall -Wextra -Werror -I. check-crush.c hs_crush.c hs_env.c -lm -o /tmp/check-crush
           /tmp/check-crush
+      - name: HS Drive Sat curves are regenerable, bounded and unity at -20 dBFS
+        working-directory: src/fx
+        run: |
+          python3 tools/gen_xsat_curves.py | cmp - hs_xsat_curves.h
+          gcc -O2 -Wall -Wextra -Werror -I. check-xsat.c hs_xsat.c hs_env.c -lm -o /tmp/check-xsat
+          /tmp/check-xsat
       - name: Build and check LADSPA registry
         working-directory: src/fx
         run: |
