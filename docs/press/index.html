@@ -221,12 +221,24 @@ table.stack td{display:block;border:0;padding:2px 0;white-space:normal}
 
 <section id="model"><div class="wrap">
   <span class="eyebrow">3D model</span>
-  <h2>The D.S.B PBW, modelled in Blender</h2>
-  <p>A 3D model of the D.S.B Portable Beat Workstation. It is a render, not a photo of a finished unit, and it is not a product announcement.</p>
+  <h2>The Drums Sample Bass Portable Beat Workstation, modeled in Blender for the Meta Quest 3 studio environment build</h2>
+  <p>A three-dimensional model of the Drums Sample Bass Portable Beat Workstation, built in Blender as the centrepiece of a virtual studio for the Meta Quest 3. It is a render, not a photograph of a finished unit, and it is not a product announcement.</p>
   <div class="model">
-    <figure><img src="img/dsb-3d-hero.png" width="1122" height="1402" loading="lazy" alt="Blender render of the D.S.B PBW with a pad grid, three knobs, a colour screen and LED meters"><figcaption class="cap">Hero render, Blender</figcaption></figure>
-    <figure><video controls muted loop playsinline preload="none" poster="img/dsb-3d-hero.png" aria-label="Turntable of the D.S.B PBW 3D model"><source src="img/dsb-3d-turntable.mp4" type="video/mp4"></video><figcaption class="cap">Turntable, Blender</figcaption></figure>
+    <figure><img src="img/dsb-3d-hero.png" width="1122" height="1402" loading="lazy" alt="Blender render of the Drums Sample Bass Portable Beat Workstation with a pad grid, three knobs, a colour screen and light-emitting diode meters"><figcaption class="cap">Hero render, Blender</figcaption></figure>
+    <figure><video controls muted loop playsinline preload="none" poster="img/dsb-3d-hero.png" aria-label="Turntable of the Drums Sample Bass Portable Beat Workstation 3D model"><source src="img/dsb-3d-turntable.mp4" type="video/mp4"></video><figcaption class="cap">Turntable, Blender</figcaption></figure>
   </div>
+  <h3 style="margin-top:36px">Breakdown of the build</h3>
+  <table>
+    <tr><th>Stage</th><th>What was built</th></tr>
+    <tr><td>Dimensions</td><td>Footprint of 192 by 235 millimetres. Case profile measured from side and front photographs and scaled to the manufacturer's published dimensions: 23.7 millimetres tall at the front, 46.3 millimetres at the rear, a 21.2 degree display slope and a rear face that leans back 13.3 millimetres.</td></tr>
+    <tr><td>Layout</td><td>Controls placed from pixel coordinates on the device reference image: a four by four pad grid, three black knobs, an orange main volume knob, a blue data wheel, a fader, transport and function keys, a colour screen, light-emitting diode level meters and a speaker grille.</td></tr>
+    <tr><td>Materials</td><td>Brushed aluminium case, matte black fascia, rubber pad faces, soft-touch grained palm rest and rubber feet. The pads, meters and indicator lights use emissive materials so they glow in the scene.</td></tr>
+    <tr><td>Labels</td><td>All printed labels are modeled as text, then replaced in the headset build by sharp text panels packed into a single texture.</td></tr>
+    <tr><td>Export</td><td>Exported as a glTF binary file of about 3,900 triangles and 3 megabytes, small enough to load quickly on the headset.</td></tr>
+    <tr><td>Interaction</td><td>37 meshes (the 16 pads and the buttons) are mapped to controls, and the three knobs, main volume knob, fader and data wheel are set up to turn or slide under a controller or a pinch gesture.</td></tr>
+    <tr><td>Performance</td><td>Static meshes are merged, taking the scene from 326 draw calls to 119, against a Meta Quest 3 budget of roughly 100 to 150.</td></tr>
+  </table>
+  <p class="note"><b>Status:</b> modeling and the interaction work are verified on a desktop browser. Frame rate and controller input are not yet verified on the headset.</p>
 </div></section>
 
 <section id="compatibility"><div class="wrap">
