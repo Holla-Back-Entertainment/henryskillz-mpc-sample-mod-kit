@@ -1,7 +1,13 @@
+<p align="center">
+  <a href="https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/"><img src="assets/readme-banner.png" alt="HenrySkillz D.S.B Effects: Drums. Sample. Bass. A free mod kit for the Akai MPC Sample"></a>
+</p>
+
 # HenrySkillz D.S.B (Drums. Sample. Bass.) for the MPC Sample
 
 **Nine studio effects for the Akai MPC Sample, installed from a web page in about 15 minutes.**
 No coding, no terminal, no apps to install, no AI tools. Free.
+
+### [See the press page](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/) with every screenshot and detail.
 
 Made by [Henry Skillz](https://www.henryskillz.com) in Melbourne. Built on top of [SampQOL OS](https://github.com/snarebes/SampQOL-OS) by **Snare Bes**.
 
