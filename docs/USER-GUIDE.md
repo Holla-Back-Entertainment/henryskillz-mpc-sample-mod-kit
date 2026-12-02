@@ -410,7 +410,7 @@ A 24-band parametric EQ with a response curve on the screen. Turn **DATA** to pi
 | FILTER | Filter Family: CUSTOM Q, CRITICAL, BESSEL, GAUSSIAN, BUTTERWORTH, CHEBYSHEV | Slope: OFF, 6 to 48 DB/OCT | Bell Shape: nine shapes |
 | STEREO | Position: LEFT/MID, RIGHT/SIDE, STEREO | | |
 
-Filter Family and Slope shape the HIGH PASS and LOW PASS types. Bell Shape picks how the width of a BELL band behaves as you boost or cut.
+Filter Family and Slope shape the HIGH PASS and LOW PASS types. Every family is 3 dB down at the band's Frequency. BUTTERWORTH is the flattest without ripple, BESSEL and GAUSSIAN roll off gently and ring least, CRITICAL is the softest, CHEBYSHEV is the steepest with a 0.1 dB ripple, and CUSTOM Q is a Butterworth whose resonance follows the Q knob. Bell Shape picks how the width of a BELL band behaves as you boost or cut: CLASSIC SYM keeps the same width at any gain, the PROP shapes get narrower as the gain grows, and the ASYM shapes treat boosts and cuts differently.
 
 **Starting points**
 - **Clean up a kick or bass:** band 1, MODE: Type HIGH PASS, Band On. FILTER: Slope 12 DB/OCT. SHAPE: Frequency 30 to 40 Hz.
