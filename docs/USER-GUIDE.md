@@ -245,7 +245,7 @@ A bus compressor for gluing drums or a whole beat together, with a sidechain hig
 **COMPRESS**
 | Knob | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Threshold | -20 to +20 dB | Lower means more compression. |
+| K1 | Threshold | -20 to +20 dB | Lower means more compression. Each dB on the knob moves the threshold 1.2 dB: -20 is about -42 dBFS, 0 is -18 dBFS, +20 is above full scale. The knee is 6 dB wide. |
 | K2 | Ratio | 1.5:1, 2:1, 3:1, 4:1, 10:1, 20:1, X | How hard it compresses. |
 | K3 | Make-Up | -5 to +15 dB | Level after compression. |
 
@@ -269,7 +269,7 @@ A bus compressor for gluing drums or a whole beat together, with a sidechain hig
 
 **Bypass:** **B3**.
 
-If it doesn't work: Threshold starts at the top of its range, where it does very little. Turn **K1** down.
+If it doesn't work: Threshold starts at the top of its range, where it does nothing. Turn **K1** down.
 
 ---
 
@@ -410,7 +410,7 @@ A 24-band parametric EQ with a response curve on the screen. Turn **DATA** to pi
 | FILTER | Filter Family: CUSTOM Q, CRITICAL, BESSEL, GAUSSIAN, BUTTERWORTH, CHEBYSHEV | Slope: OFF, 6 to 48 DB/OCT | Bell Shape: nine shapes |
 | STEREO | Position: LEFT/MID, RIGHT/SIDE, STEREO | | |
 
-Filter Family and Slope shape the HIGH PASS and LOW PASS types. Bell Shape picks how the width of a BELL band behaves as you boost or cut.
+Filter Family and Slope shape the HIGH PASS and LOW PASS types. Every family is 3 dB down at the band's Frequency. BUTTERWORTH is the flattest without ripple, BESSEL and GAUSSIAN roll off gently and ring least, CRITICAL is the softest, CHEBYSHEV is the steepest with a 0.1 dB ripple, and CUSTOM Q is a Butterworth whose resonance follows the Q knob. Bell Shape picks how the width of a BELL band behaves as you boost or cut: CLASSIC SYM keeps the same width at any gain, the PROP shapes get narrower as the gain grows, and the ASYM shapes treat boosts and cuts differently.
 
 **Starting points**
 - **Clean up a kick or bass:** band 1, MODE: Type HIGH PASS, Band On. FILTER: Slope 12 DB/OCT. SHAPE: Frequency 30 to 40 Hz.
