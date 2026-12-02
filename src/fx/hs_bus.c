@@ -13,8 +13,8 @@ struct bus {
     float *port[PORTS];
     unsigned long rate;
     float values[BUS_COUNT], curve[25], attack, release, peak_decay, peak;
-    float makeup, mix, hp, reduction, slow, balance, fixed_offset, auto_offset;
-    float auto_fast_attack, auto_fast_release, auto_slow_release, auto_slow_lo, auto_slow_hi, auto_voicing;
+    float makeup, mix, hp, reduction, slow;
+    float auto_fast_release, auto_slow_release;
     struct biquad sc;
     int ready, automatic;
     struct hs_mod mod;
@@ -54,10 +54,8 @@ static LADSPA_Handle instantiate(const LADSPA_Descriptor *desc, unsigned long ra
     if (s) {
         s->rate = rate;
         s->peak_decay = 1-alpha(rate,2.5f);
-        s->auto_fast_release = alpha(rate,16);
-        s->auto_slow_release = alpha(rate,1040);
-        s->auto_slow_lo = alpha(rate,450);
-        s->auto_slow_hi = alpha(rate,830);
+        s->auto_fast_release = alpha(rate,60);     /* AUTO: two release times, 60 ms and 1.2 s */
+        s->auto_slow_release = alpha(rate,1200);
     }
     return s;
 }
@@ -66,7 +64,7 @@ static void activate(LADSPA_Handle handle)
 {
     struct bus *s = handle;
     s->ready = 0;
-    s->peak = s->reduction = s->slow = s->balance = s->auto_voicing = 0;
+    s->peak = s->reduction = s->slow = 0;
     memset(&s->sc, 0, sizeof s->sc);
 }
 
@@ -78,11 +76,9 @@ static void connect(LADSPA_Handle handle, unsigned long port, LADSPA_Data *value
 
 static void configure(struct bus *s, const float *v)
 {
-    static const float attack_ms[] = {.12f,.52f,1.25f,2.35f,7.5f,15.5f,22.5f};
-    static const float release_ms[] = {51,70,88,120,156,220,51};
-    static const float fixed_att[] = {.077f,.075f,.07f,.054f,0,-.049f,-.092f};
-    static const float fixed_rel[] = {0,.017f,.028f,.04f,.048f,.058f};
-    static const float long_att[] = {.08f,.08f,.078f,.073f,.058f,.034f,.013f};
+    /* Plain round steps: attack 0.1 to 30 ms, release 50 to 500 ms, then AUTO (the last release step). */
+    static const float attack_ms[] = {.1f,.3f,1,3,10,20,30};
+    static const float release_ms[] = {50,80,125,200,320,500,50};
     int attack = (int)lroundf(v[BUS_ATTACK])+4, release = (int)lroundf(v[BUS_RELEASE])+6;
     /* The faceplate's own step (bus_marking: a 74-px bar, step = (bar*6+36)/73), so the ratio heard is
        always the label shown; the 1.5 load default plays 2:1. Plain rounding put 3:1 under a 2:1 label. */
@@ -93,12 +89,7 @@ static void configure(struct bus *s, const float *v)
         s->curve[i] = .001f*((1-(t-row))*bus_gr[row][ratio][i] + (t-row)*bus_gr[row+1][ratio][i]);
     s->attack = alpha(s->rate, attack_ms[attack]);
     s->release = alpha(s->rate, release_ms[release]);
-    s->auto_fast_attack = alpha(s->rate, .61f*attack_ms[attack]);
     s->automatic = release == 6;
-    float blend = (release < 6 ? release : 0)/5.0f;
-    s->fixed_offset = fixed_att[attack] + (long_att[attack]-fixed_att[attack])*blend;
-    if (release < 5) s->fixed_offset = fixed_att[attack]*(1-blend)+fixed_rel[release];
-    s->auto_offset = -.004f*(attack-4);
     s->makeup = powf(10, v[BUS_MAKEUP]*.05f);
     s->mix = .01f*v[BUS_MIX];
     /* BUS_BYPASS stays a port so old projects load, but is ignored: the one Bypass is SampQOL's B3. */
@@ -106,7 +97,7 @@ static void configure(struct bus *s, const float *v)
     if (!s->ready || hp != s->hp) {
         /* Two-pole (12 dB/oct) high-pass on the detector only. */
         if (hp) {
-            float w = 5.71769862953f * hp/s->rate;
+            float w = 6.28318531f * hp/s->rate;
             float c = cosf(w), a = .707106781f*sinf(w), gain = 1/(1+a);
             s->sc.b0 = (1+c)*.5f*gain;
             s->sc.b1 = -2*s->sc.b0; s->sc.b2 = s->sc.b0;
@@ -149,38 +140,23 @@ static void run(LADSPA_Handle handle, unsigned long frames)
     }
     hs_mod_apply(&s->mod, v, BUS_MOD, hints + FIRST, frames, s->rate);
     if (!s->ready || memcmp(v,s->values,sizeof v)) configure(s,v);
-    float peak = s->peak, gr = s->reduction, slow = s->slow, balance = s->balance, voicing = s->auto_voicing;
+    float peak = s->peak, gr = s->reduction, slow = s->slow;
     for (unsigned long i = 0; i < frames; ++i) {
         float l = s->port[IL][i], r = s->port[IR][i];
         float dl = s->hp ? detect(&s->sc,l,0) : l, dr = s->hp ? detect(&s->sc,r,1) : r;
         float linked = fmaxf(fabsf(dl),fabsf(dr));
         peak *= s->peak_decay;
-        if (linked > peak) {
-            peak = linked;
-            balance = fabsf(fabsf(dl)-fabsf(dr))/fmaxf(linked,1.e-20f);
-        }
+        if (linked > peak) peak = linked;
         float want = target(s, peak);
-        want *= 1-balance*fmaxf(0, .0066f*(want-8.0f));
         float amount;
         if (s->automatic) {
-            /* Two release memories: a fast stage for short hits and a
-               slow stage whose contribution grows with sustained signal. */
-            float blend = fminf(1,fmaxf(0,(want-15.5f)*.088f));
-            float quick = fminf(want*.433f, 7.05f-1.7f*balance);
-            float held = (want-quick)*(1.03f-.165f*blend-.365f*balance+s->auto_offset);
-            float slow_attack = (s->auto_slow_lo+(s->auto_slow_hi-s->auto_slow_lo)*blend)*(1-.12f*balance);
-            float fast_attack = s->auto_fast_attack*(1-.37f*balance);
-            gr += (quick > gr ? fast_attack : s->auto_fast_release)*(quick-gr);
-            slow += (held > slow ? slow_attack : s->auto_slow_release)*(held-slow);
-            /* Lower-level sustained notes lean on the slow stage. Keep
-               its voicing through release; avoid a step as the key drops. */
-            if (held > slow) voicing += fast_attack * ((1-blend)-voicing);
-            amount = gr+slow*(1-.105f*voicing*fminf(1,gr/6.7f));
+            /* AUTO: a fast and a slow release stage share one attack. The gain reduction is the larger of the two,
+               so short hits recover quickly and sustained material recovers slowly. */
+            gr += (want > gr ? s->attack : s->auto_fast_release)*(want-gr);
+            slow += (want > slow ? s->attack : s->auto_slow_release)*(want-slow);
+            amount = fmaxf(gr, slow);
         } else {
-            want += s->fixed_offset*fmaxf(0,want-8);
-            float factor = fminf(1.8f, fmaxf(.85f, 1 + (26.8f-want)*.065f));
-            factor *= 1-.37f*balance;
-            gr += (want > gr ? s->attack*factor : s->release)*(want-gr);
+            gr += (want > gr ? s->attack : s->release)*(want-gr);
             slow = 0;
             amount = gr;
         }
@@ -192,8 +168,6 @@ static void run(LADSPA_Handle handle, unsigned long frames)
     s->peak = peak > 1e-20f ? peak : 0;
     s->reduction = gr > 1e-12f ? gr : 0;
     s->slow = slow > 1e-12f ? slow : 0;
-    s->balance = balance;
-    s->auto_voicing = voicing;
     for (int c = 0; c < 2; ++c) {
         if (!(fabsf(s->sc.z1[c]) >= 1e-24f && isfinite(s->sc.z1[c]))) s->sc.z1[c] = 0;
         if (!(fabsf(s->sc.z2[c]) >= 1e-24f && isfinite(s->sc.z2[c]))) s->sc.z2[c] = 0;

@@ -2,8 +2,7 @@
  *  1. GR never falls as the input rises, as the ratio steps up or as the threshold comes down.
  *  2. GR is exactly 0 below the knee (x <= T - W/2), and every row is 0 at the load default (+20 dB).
  *  3. The effect itself: at the load default a 0 dBFS signal passes untouched; at 4:1 a steady 0 dBFS
- *     signal settles to the law's GR plus hs_bus.c's fixed-release offset (+0.048 dB per dB over 8 dB
- *     at the default attack and release step -2).
+ *     signal settles to exactly the law's GR (no other level-dependent offsets in hs_bus.c).
  *   cc -O2 -Wall -Wextra -Werror -I. check-bus-law.c hs_env.c -lm -pthread -o /tmp/check-bus-law && /tmp/check-bus-law */
 #include <assert.h>
 #include <math.h>
@@ -53,10 +52,9 @@ int main(void)
     assert(gain == 1.0f);
     static const struct { float knob, law; } cases[] = {{-20, 31.5f}, {0, 13.5f}, {10, 4.5f}};
     for (int c = 0; c < 3; ++c) { /* ratio step 3 = 4:1; T = 1.2*knob - 18 dBFS */
-        float want = cases[c].law + .048f * fmaxf(0, cases[c].law - 8);
+        float want = cases[c].law;
         float db = -20 * log10f(run_level(cases[c].knob, 3, 1.0f, control));
-        printf("4:1, threshold %+.0f: 0 dBFS in, %.2f dB GR (law %.2f, with offset %.2f)\n",
-               cases[c].knob, db, cases[c].law, want);
+        printf("4:1, threshold %+.0f: 0 dBFS in, %.2f dB GR (law %.2f)\n", cases[c].knob, db, cases[c].law);
         assert(fabsf(db - want) < 0.05f);
     }
     puts("bus law check passed");
