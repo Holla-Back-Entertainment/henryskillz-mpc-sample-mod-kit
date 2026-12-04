@@ -141,6 +141,11 @@ function say(msg, cls) { const d = document.createElement("div"); d.textContent 
 // Finds the folder that holds mpcqol.so and returns its files relative to it.
 function rootAt(entries) {
   const hit = entries.find(([p]) => p.split("/").pop() === "mpcqol.so" && !p.includes("__MACOSX"));
+  // SampQOL 0.5.0+ ships one mpcqol-<firmware>.so per firmware and a root launcher. This page cannot package that layout yet.
+  if (!hit && entries.some(([p]) => /(^|\/)mpcqol-\d+\.so$/.test(p))) throw new Error(
+    "This is SampQOL 0.5.0 or newer. This page cannot package it yet. Install it on its own: copy its autorun.sh and " +
+    "autorun folder to the card, as its manual says. On firmware 1.4.0.8 it loads the free HS Effects as plugins. " +
+    "Status: henryskillz.com/dsb");
   if (!hit) throw new Error("No mpcqol.so found. Choose the SampQOL zip or its folder.");
   const base = hit[0].slice(0, -"mpcqol.so".length);
   return new Map(entries.filter(([p]) => p.startsWith(base) && !p.includes("__MACOSX") && !p.split("/").pop().startsWith("."))
