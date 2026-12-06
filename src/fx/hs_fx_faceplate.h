@@ -789,6 +789,7 @@ static void bf_panel(uint32_t *p, const int *values)
    The lamps remember the last value seen on their page. Knob values arrive as 0-73. */
 static const uint32_t tube_amber = 0xf0a040;
 static float tube_gr_db = -1;
+static int tube_drive_percent = -1;
 static int tube_hpf, tube_eq_first, tube_sc, tube_hi_q;
 
 static int tube_section(const char **name)
@@ -799,7 +800,7 @@ static int tube_section(const char **name)
     int section = 0;
     const char *title = active_bank ? active_bank(&section) : NULL;
     if (name) *name = title ? title : "TUBE";
-    return section >= 0 && section < 7 ? section : 0;
+    return section >= 0 && section < 8 ? section : 0;
 }
 
 static float tube_lin(int v, float lo, float hi) { return lo + (hi - lo)*v/73.0f; }
@@ -848,6 +849,11 @@ static const char *tube_marking(int knob, int value)
     case 15: return tube_hz(o, 16, tube_log(value, 200, 20000));
     case 18: return treble[(value*3 + 36)/73];
     case 19: snprintf(o, 16, "%+.1f DB", tube_lin(value, -20, 20)); break;
+    case 21:
+        if (tube_drive_percent < 0) return "--";
+        if (tube_drive_percent == 0) return "OFF";
+        snprintf(o, 16, "%d", tube_drive_percent);
+        break;
     default: return NULL;
     }
     return o;
