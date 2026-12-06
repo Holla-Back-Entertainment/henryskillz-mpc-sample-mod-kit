@@ -60,9 +60,9 @@ static float response(struct fixture *f, float frequency, float amplitude)
 static float attack_time(struct fixture *f, int fast)
 {
     neutral(f);
-    f->controls[CH_COMP_THRESHOLD] = -8.0206f;
+    f->controls[CH_COMP_THRESHOLD] = -20;   /* a -6 dBFS step is 14 dB over: 13.3 dB target at 20:1 */
     f->controls[CH_COMP_RATIO] = 20;
-    f->controls[CH_COMP_HARD] = 0;  /* the reference has no hard-knee mode */
+    f->controls[CH_COMP_HARD] = 0;
     f->controls[CH_COMP_FAST] = fast;
     f->plugin->activate(f->handle);
     for (int i = 0; i < BLOCK; ++i) f->in[0][i] = .5f;
@@ -76,8 +76,8 @@ static float attack_time(struct fixture *f, int fast)
     return -1;
 }
 
-/* Expected values below are a commercial console channel-strip plugin at the same settings,
- * measured offline 10 Nov 2026. Tolerances cover the 44.1 vs 48 kHz fit. */
+/* Expected values below are the nominal textbook responses at 44.1 kHz: RBJ cookbook biquads at
+ * the dial values, a 1 - 1/ratio compressor slope in dBFS and a gate at the dial threshold. */
 #define NEAR(v, want, tol) (fabsf((v) - (want)) < (tol))
 
 int main(int argc, char **argv)
@@ -162,9 +162,9 @@ int main(int argc, char **argv)
     assert(!memcmp(f.in, f.out, sizeof f.in));
     f.controls[CH_HP] = 200;
     float hp = response(&f, 50, .1f);
-    /* Reference plugin, HPF dial 200: -32.16 dB at 50 Hz, -1.56 dB at 200 Hz (corner sits below the dial). */
-    assert(NEAR(hp, -32.16f, 1.0f));
-    assert(NEAR(response(&f, 200, .1f), -1.56f, .4f));
+    /* Third-order Butterworth at the dial: -36.13 dB two octaves down, -3.01 dB at the dial. */
+    assert(NEAR(hp, -36.13f, .5f));
+    assert(NEAR(response(&f, 200, .1f), -3.01f, .3f));
     neutral(&f);
     f.controls[CH_LP] = 3000;
     float lp = response(&f, 10000, .1f);
@@ -172,36 +172,36 @@ int main(int argc, char **argv)
     neutral(&f);
     f.controls[CH_LF_DB] = 9;
     float lf = response(&f, 25, .1f);
-    assert(NEAR(lf, 7.68f, .6f));
+    assert(NEAR(lf, 8.96f, .3f));     /* shelf plateau, two octaves below the corner */
     neutral(&f);
     f.controls[CH_LM_DB] = 9;
     float bell = response(&f, 700, .1f);
-    assert(NEAR(bell, 5.78f, .6f));  /* the real LMF centre sits ~0.66x the dial here */
+    assert(NEAR(bell, 9, .3f));       /* a bell reaches its dial gain at its dial frequency */
     neutral(&f);
     f.controls[CH_HM_DB] = -9;
     float hm = response(&f, 2500, .1f);
-    assert(NEAR(hm, -6.41f, .6f));
+    assert(NEAR(hm, -9, .3f));
     neutral(&f);
     f.controls[CH_HF_DB] = 9;
     float hf = response(&f, 15000, .1f);
-    assert(NEAR(hf, 7.14f, .75f));
+    assert(NEAR(hf, 8.84f, .3f));
     neutral(&f);
-    f.controls[CH_COMP_THRESHOLD] = 0;
+    f.controls[CH_COMP_THRESHOLD] = -20;
     f.controls[CH_COMP_RATIO] = 4;
     float comp = response(&f, 997, .5f);
-    assert(NEAR(comp, -4.74f, .75f));
+    assert(NEAR(comp, -10.5f, .6f));   /* -6 dBFS peaks, 14 dB over at 4:1 */
     assert(fabsf(response(&f, 997, .04f)) < .05f);
     neutral(&f);
-    f.controls[CH_GATE_THRESHOLD] = -7;
+    f.controls[CH_GATE_THRESHOLD] = -30;
     f.controls[CH_GATE_RANGE] = 24;
     f.controls[CH_GATE_RELEASE] = 100;
     float gate = response(&f, 997, .01f);
-    assert(NEAR(gate, -30.23f, 2.5f));  /* reference: -30.23 (depth runs past the range dial); emulator ~1.7 dB shallower here */
+    assert(NEAR(gate, -24, .5f));       /* closed: down by the Range dial */
     f.controls[CH_GATE_EXPAND] = 1;
-    /* Reference plugin, threshold -7, range 24, expander: open (0.0 dB) at -28 dBFS, -4.46 dB at -34 dBFS. */
+    /* Expander, threshold -30, range 24: open at -28 dBFS, about 4 dB down at -34 dBFS peaks. */
     assert(fabsf(response(&f, 997, .04f)) < .1f);
     float expand = response(&f, 997, .02f);
-    assert(NEAR(expand, -4.46f, 1.5f));
+    assert(NEAR(expand, -4, 1));
     neutral(&f);                         /* de-esser: range 0 was the bit-exact pass-through above */
     f.controls[CH_DS_FREQ] = 6000; f.controls[CH_DS_THRESHOLD] = -25; f.controls[CH_DS_RANGE] = 12;
     float ds_low = response(&f, 200, .5f), ds_ess = response(&f, 8000, .5f);
@@ -216,8 +216,9 @@ int main(int argc, char **argv)
     neutral(&f);
     float slow_attack = attack_time(&f, 0);
     float fast_attack = attack_time(&f, 1);
-    printf("EQ vs real: LF %+.2f (7.68) LM %+.2f (5.78) HM %+.2f (-6.41) HF %+.2f (7.14), comp %.2f (-4.74)\n", lf, bell, hm, hf, comp);
-    assert(NEAR(slow_attack, 46, 12) && NEAR(fast_attack, 1.5f, .75f));  /* real: 46 / 1.5 ms */
+    printf("EQ vs nominal: LF %+.2f (8.96) LM %+.2f (9) HM %+.2f (-9) HF %+.2f (8.84), comp %.2f (-10.5)\n", lf, bell, hm, hf, comp);
+    /* one-pole attack reaches 10 of 13.3 dB after 1.39 time constants: 13.9 ms slow, 1.39 ms fast */
+    assert(NEAR(slow_attack, 13.9f, 1.5f) && NEAR(fast_attack, 1.39f, .3f));
     printf("Time to 10 dB reduction: slow %.2f ms, fast %.2f ms\n", slow_attack, fast_attack);
     neutral(&f);
     f.controls[CH_DRIVE] = 100;

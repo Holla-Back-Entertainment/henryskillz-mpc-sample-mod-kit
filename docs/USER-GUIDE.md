@@ -1,9 +1,13 @@
 # How to use HenrySkillz D.S.B
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 This guide shows how to use everything the kit adds to your MPC Sample, one button at a time.
 It assumes the kit is already installed. If it isn't, start with the [step-by-step install guide](INSTALL-GUIDE.md).
 
-You don't need to know anything about modding. If you can load a sample and play a pad, you can use all of this.
+It is written for people who have never modded anything. It describes what each control is built to do.
+
+The screens in this guide are historical emulator captures. They show HS FX running in SampQOL and do not establish support for SampQOL 0.4.2 or for your unit.
 
 ## Contents
 
@@ -60,6 +64,8 @@ Every HS effect has three knobs on each page. **K1**, **K2** and **K3** turn the
 | EQ / Filter | HS Para EQ, HS Bass Focus |
 
    The HS effects are listed at the **end** of each stock category, so open the category and scroll down. Dynamics ends with HS Bus Compressor, HS Pump and HS Crush. Harmonic ends with HS Saturator, HS Channel Strip, HS Heat and HS Tube Strip. EQ / Filter ends with HS Para EQ and HS Bass Focus.
+
+   On SampQOL 0.3.0 only seven of the nine fit the menu: HS Saturator and HS Tube Strip are left out. Hide SampQOL's two AIR effects (AIR Lo-Fi and AIR Pitch Shifter) in its settings to bring them back.
 6. On a slot that **already has an effect**, press **B3** (Edit) to open it.
 
 To go back, press **B1** (Back) or **PAD FX**.
@@ -243,7 +249,7 @@ A bus compressor for gluing drums or a whole beat together, with a sidechain hig
 **COMPRESS**
 | Knob | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Threshold | -20 to +20 dB | Lower means more compression. |
+| K1 | Threshold | -20 to +20 dB | Lower means more compression. Each dB on the knob moves the threshold 1.2 dB: -20 is about -42 dBFS, 0 is -18 dBFS, +20 is above full scale. The knee is 6 dB wide. |
 | K2 | Ratio | 1.5:1, 2:1, 3:1, 4:1, 10:1, 20:1, X | How hard it compresses. |
 | K3 | Make-Up | -5 to +15 dB | Level after compression. |
 
@@ -267,7 +273,7 @@ A bus compressor for gluing drums or a whole beat together, with a sidechain hig
 
 **Bypass:** **B3**.
 
-If it doesn't work: Threshold starts at the top of its range, where it does very little. Turn **K1** down.
+If it doesn't work: Threshold starts at the top of its range, where it does nothing. Turn **K1** down.
 
 ---
 
@@ -408,7 +414,7 @@ A 24-band parametric EQ with a response curve on the screen. Turn **DATA** to pi
 | FILTER | Filter Family: CUSTOM Q, CRITICAL, BESSEL, GAUSSIAN, BUTTERWORTH, CHEBYSHEV | Slope: OFF, 6 to 48 DB/OCT | Bell Shape: nine shapes |
 | STEREO | Position: LEFT/MID, RIGHT/SIDE, STEREO | | |
 
-Filter Family and Slope shape the HIGH PASS and LOW PASS types. Bell Shape picks how the width of a BELL band behaves as you boost or cut.
+Filter Family and Slope shape the HIGH PASS and LOW PASS types. Every family is 3 dB down at the band's Frequency. BUTTERWORTH is the flattest without ripple, BESSEL and GAUSSIAN roll off gently and ring least, CRITICAL is the softest, CHEBYSHEV is the steepest with a 0.1 dB ripple, and CUSTOM Q is a Butterworth whose resonance follows the Q knob. Bell Shape picks how the width of a BELL band behaves as you boost or cut: CLASSIC SYM keeps the same width at any gain, the PROP shapes get narrower as the gain grows, and the ASYM shapes treat boosts and cuts differently.
 
 **Starting points**
 - **Clean up a kick or bass:** band 1, MODE: Type HIGH PASS, Band On. FILTER: Slope 12 DB/OCT. SHAPE: Frequency 30 to 40 Hz.
@@ -558,7 +564,7 @@ If it doesn't work: Threshold starts at +20 dB, where the compressor is idle. Tu
 
 ## HS HF Exciter and HS Drive Sat
 
-These two are no longer in the effect list, to make room for the nine above. They are still installed, so projects that use them open as before, and the VOX and BASS [track chains](#track-chains) load them. You edit them like any other HS effect.
+These two have no row in the effect list. They are still installed, so projects that use them open as before, and the VOX and BASS [track chains](#track-chains) load them. You edit them like any other HS effect.
 
 - **HS HF Exciter:** Frequency (2,000 to 12,000 Hz), Drive (0 to 18 dB) and Amount (0 to 1). It does nothing until Amount is above 0.
 - **HS Drive Sat:** pages **DRIVE** (Drive, Shape, Depth), **HARMONICS** (Harmonics, Mix, +6dB Headroom), **I/O** (Input, Output), then **MOD** and **MOD TIME**.
@@ -736,7 +742,7 @@ A split takes about as long as the sample plays. Nothing above 11 kHz comes thro
 - From the browser: a folder named after the sample plus "Stems", next to the original file.
 - From a pad: `MPC-Sample/Samples/Stems` on the card.
 
-**Onto pads (pad splits only).** The stems also load onto the next empty pads of that pad's bank, on the same track. Your original pad is never changed. The box says where, for example **On pads A02-A05**. If the bank fills up, the box says **bank full**, and the files stay in `MPC-Sample/Samples/Stems`.
+**Onto pads (pad splits only).** The stems also load onto the next empty pads of that pad's bank, on the same track. The split does not write to your original pad. The box says where, for example **On pads A02-A05**. If the bank fills up, the box says **bank full**, and the files stay in `MPC-Sample/Samples/Stems`.
 
 ![The Saved in Samples/Stems box: On pads A02-A05, Vocals, Drums, Bass, Other](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/stems-on-pads.png)
 
@@ -758,7 +764,7 @@ To turn it on, tick **SampQOL list styling (optional)** in the installer. (Alrea
 
 ![Pad insert page in HS colours: red top bar, dark blue palette, cyan edge on the selected Empty slot](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/sampqol-styling.png)
 
-If it doesn't work: if the screens look like plain SampQOL, check that you ticked the option (or that **autorun/hs/list-styling.on** exists) and that you are on SampQOL 0.3.0. The styling only applies to the version the installer supports.
+If it doesn't work: if the screens look like plain SampQOL, check that you ticked the option (or that **autorun/hs/list-styling.on** exists) and that you are on SampQOL 0.3.0. The styling only applies to the version the kit targets.
 
 ---
 
@@ -772,7 +778,7 @@ Press **PAD FX**, then **B2**. SampQOL's **Ch. Mixer** is drawn as a console. Pr
 
 ![Ch. Mixer as a console: strips with pan, M and S buttons, faders, stereo meters and MSTR outputs, the second strip selected in cyan](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/graphic-mixer.png)
 
-If it doesn't work: like the list styling, the graphic mixer only draws on the SampQOL version the installer supports (0.3.0). On any other version you get SampQOL's own mixer.
+If it doesn't work: like the list styling, the graphic mixer only draws on the SampQOL version the kit targets (0.3.0). On any other version you get SampQOL's own mixer.
 
 ---
 
@@ -782,4 +788,4 @@ Automatic project backups are a SampQOL feature, not part of this kit. See [Samp
 
 ---
 
-Something not working as this guide says? [Report it](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues) with your firmware version, what you pressed and what you saw.
+Something not working as this guide says? Screens and behaviour can differ on a real unit. [Report it](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues) with your firmware version, what you pressed and what you saw.

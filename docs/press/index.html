@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HenrySkillz D.S.B Effects for the MPC Sample</title>
+<meta name="description" content="Nine insert effects and workflow tools for the Akai MPC Sample. Check device, firmware and download status before preparing a card. Unofficial.">
+<meta property="og:title" content="HenrySkillz D.S.B Effects for the MPC Sample">
+<meta property="og:description" content="Nine insert effects and workflow tools for the Akai MPC Sample. Status and downloads on henryskillz.com/dsb.">
+<meta property="og:image" content="https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/img/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/">
+<meta property="og:url" content="https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/">
+<meta property="og:type" content="website">
+<meta property="og:image:alt" content="HenrySkillz D.S.B Effects banner">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HenrySkillz D.S.B Effects","applicationCategory":"MultimediaApplication","description":"Nine insert effects and workflow tools for the Akai MPC Sample. Unofficial.","url":"https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/","author":{"@type":"Person","name":"Henry Skillz"}}</script>
+<link rel="icon" href="img/dsb-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: the D.S.B manual as a web page. Black sheet, red rules, mono headings, 320px screens at native size. */
+:root{--bg:#000;--panel:#0c0b0b;--line:#2b2726;--fg:#f3f1f0;--soft:#cfcac8;--mute:#8f8987;--red:#e8362a;--redfill:#c8281e;--cyan:#4cc9f0;
+--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--fg);text-decoration-color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--red)}
+a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+img{max-width:100%}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+.eyebrow{display:block;font:700 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.cap{font:400 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:8px}
+h1,h2,h3{font-family:var(--mono);font-weight:700;text-wrap:balance}
+p{max-width:70ch}
+
+/* top bar + section nav */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.bar .wrap{display:flex;gap:8px 24px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-block:12px}
+.bar nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;color:var(--mute);padding:4px 0}
+.bar nav a:hover{color:var(--fg)}
+.chipline{font:400 12px var(--mono);letter-spacing:.04em;color:var(--mute);margin-bottom:22px}
+.chipline b{color:var(--fg);font-weight:600}
+.chipline{max-width:none}
+.chipline span{white-space:nowrap}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-block:64px 48px}
+.hero>*{min-width:0}
+.hero img.logo{display:block;height:64px;width:auto;margin-bottom:28px}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.05;margin:14px 0 20px}
+.lede{font-size:19px;color:#e0dcda;max-width:34em}
+.lede+.lede{margin-top:14px;font-size:16px;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:13px 16px;border:1px solid var(--line);transition:border-color .15s,background .15s}
+.btn.primary{background:var(--redfill);border-color:var(--redfill)}
+.btn.primary:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{border-color:var(--red)}
+.device{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.device img{display:block;width:100%;height:auto;border-radius:6px;image-rendering:pixelated}
+
+/* spec strip: label over value, manual-table style */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--red);border-bottom:1px solid var(--line);margin-bottom:48px}
+.spec div{padding:16px 16px 16px 0;min-width:0}
+.spec dt{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.spec dd{margin:4px 0 0;font:600 17px var(--mono)}
+.spec dd small{display:block;font:400 13px var(--sans);color:var(--mute);margin-top:2px}
+
+.boot{display:flex;align-items:center;gap:24px;border:1px solid var(--line);padding:18px;margin-bottom:64px}
+.boot img{width:160px;height:auto;flex:none;image-rendering:pixelated}
+.boot h3{font-size:18px;margin:4px 0 6px}
+.boot p{color:var(--soft);font-size:15px}
+
+.model{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.model figure{margin:0;min-width:0}
+.model img,.model video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#000}
+@media(max-width:720px){.model{grid-template-columns:1fr}}
+/* sections */
+section{padding-block:64px;border-top:4px solid var(--redfill)}
+section>.wrap>.eyebrow{margin-bottom:10px}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;margin-bottom:20px}
+p+p{margin-top:14px}
+.note{border:1px solid var(--line);padding:16px 18px;margin-top:28px;color:var(--soft);font-size:15px}
+.note::before{content:"Note";display:block;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.note b{color:var(--fg)}
+table{width:100%;border-collapse:collapse;margin-top:28px;font-size:15px}
+th{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);text-align:left;padding:10px 16px 10px 0;border-bottom:2px solid var(--red)}
+td{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+td:first-child{font:700 14px var(--mono);white-space:nowrap;color:var(--fg)}
+td.catg{font:400 13px var(--mono);white-space:nowrap;color:var(--mute)}
+code{font:400 .9em var(--mono);background:#181515;padding:2px 6px}
+
+/* screens: 320px captures at native width, three across */
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px;margin-top:36px}
+/* wide screens: the 12 effect screens go four across, close to native size */
+@media(min-width:1240px){#effects .screens{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shot{margin:0;min-width:0}
+.shot img{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);image-rendering:pixelated}
+.shot h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 4px}
+.shot p{font-size:14.5px;line-height:1.55;color:var(--soft)}
+.pair{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 40px;margin-top:36px}
+.pair>div{min-width:0;border-top:1px solid var(--line);padding-top:16px}
+.pair h3{font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:6px 0}
+.pair p{color:var(--soft);font-size:15px}
+.pair .links{margin-top:12px}
+
+/* install: steps beside the installer */
+.install{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:start;margin-top:8px}
+.install>*{min-width:0}
+ol.steps{padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;border-bottom:1px solid var(--line);padding:14px 0;color:var(--soft)}
+ol.steps li b{color:var(--fg)}
+ol.steps li::before{content:counter(s);font:700 22px var(--mono);color:var(--red)}
+.install .shot img{image-rendering:auto}
+/* side by side: the capture is cropped from the bottom to end level with the steps column */
+@media(min-width:861px){
+.install{align-items:stretch}
+.install .shot{display:flex;flex-direction:column}
+.install .shot a{flex:1;min-height:0;position:relative;display:block;overflow:hidden;border:1px solid var(--line)}
+.install .shot img{position:absolute;top:0;left:0;width:100%;height:auto;border:0}
+}
+
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:28px}
+.contact div{border-top:1px solid var(--line);padding-top:12px;min-width:0;overflow-wrap:anywhere}
+.contact b{display:block;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.checker{height:10px;background:repeating-conic-gradient(var(--fg) 0 25%,var(--bg) 0 50%) 0 0/10px 10px;opacity:.9}
+footer{padding-block:32px 56px;color:var(--mute);font:400 12px/1.8 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+
+@media(max-width:860px){
+.hero,.install{grid-template-columns:1fr;gap:32px}
+.install .shot a{display:block;max-height:440px;overflow:hidden;border:1px solid var(--line)}
+.install .shot img{border:0}
+.hero{padding-block:40px 36px}
+.screens{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* two-column widths: an odd last screen spans the row, picture left, words right */
+.screens .shot:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:inherit;align-content:start}
+.screens .shot:last-child:nth-child(odd) img{grid-row:1/span 3}
+.screens .shot:last-child:nth-child(odd) h3{margin-top:0}
+.pair{grid-template-columns:1fr}
+.spec{grid-template-columns:repeat(2,1fr)}
+.spec div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.boot{flex-direction:column;align-items:flex-start}
+/* phones: the menu becomes one swipeable row under the title */
+.bar .wrap{gap:6px}
+.bar nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px;width:calc(100% + 40px)}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none;padding:8px 0}
+html{scroll-padding-top:96px}
+section{padding-block:48px}
+}
+@media(max-width:560px){
+/* phones: two screens per row, halves the scroll */
+.screens{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+.shot h3{font-size:12.5px;margin-top:10px}
+.shot p{font-size:13.5px;line-height:1.5}
+.shot .cap{font-size:11px}
+/* tables stack: one fact per line instead of three squeezed columns */
+table.stack thead{display:none}
+table.stack tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}
+table.stack td{display:block;border:0;padding:2px 0;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <span>HenrySkillz D.S.B Effects · Press page</span>
+  <nav aria-label="Sections">
+    <a href="#compatibility">Compatibility</a>
+    <a href="#effects">Effects</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#setup">Setup</a>
+    <a href="#status">Status</a>
+    <a href="#recovery">Recovery</a>
+    <a href="#press">Press</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <img class="logo" src="img/dsb-logo.png" alt="DSB">
+      <span class="eyebrow">Free mod kit / for the MPC Sample</span>
+      <h1>Studio effects for the Akai MPC Sample.</h1>
+      <p class="lede">Nine insert effects for shaping samples on the MPC Sample, with a mixing-desk SEQ page, presets, track chains and stems around them.</p>
+      <p class="lede">Check your device, exact firmware and download status before preparing a card. Recommended installs are pending exact-build hardware verification.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://www.henryskillz.com/dsb#compatibility">Check status and downloads</a>
+        <a class="btn" href="https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/blob/main/docs/USER-GUIDE.md">User guide</a>
+        <a class="btn" href="https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit">Source on GitHub</a>
+      </div>
+    </div>
+    <figure class="device">
+      <img src="img/hs-effects-list.png" alt="The MPC Sample insert effects list showing the HS effects" width="320" height="240">
+      <figcaption class="cap">The HS effects in the insert list. Historical 320 × 240 emulator capture.</figcaption>
+    </figure>
+  </div>
+
+  <p class="chipline"><span><b>Status at 2 Dec 2026</b></span> <span>· installs unverified</span> <span>· ZIPs on hold</span> <span>· current status on <a href="https://www.henryskillz.com/dsb">henryskillz.com/dsb</a></span></p>
+  <dl class="spec">
+    <div><dt>Effects</dt><dd>9 insert effects<small>harmonic, dynamics, EQ</small></dd></div>
+    <div><dt>Status</dt><dd>Unverified<small>pending exact-build hardware checks</small></dd></div>
+    <div><dt>Downloads</dt><dd>ZIPs on hold<small>pending distribution review</small></dd></div>
+    <div><dt>Licence</dt><dd>MIT<small>HenrySkillz code</small></dd></div>
+  </dl>
+
+  <div class="boot">
+    <img src="img/henryskillz-splash.png" alt="DRUMS SAMPLE BASS start screen" width="320" height="240">
+    <div>
+      <span class="eyebrow">Unofficial</span>
+      <h3>Not made or endorsed by Akai Professional, inMusic or the SampQOL author.</h3>
+      <p>Built on top of <a href="https://github.com/snarebes/SampQOL-OS">SampQOL OS</a> by Snare Bes. SampQOL is never bundled.</p>
+    </div>
+  </div>
+</div>
+
+<section id="model"><div class="wrap">
+  <span class="eyebrow">3D model</span>
+  <h2>The Drums Sample Bass Portable Beat Workstation, modeled in Blender for the Meta Quest 3 studio environment build</h2>
+  <p>A three-dimensional model of the Drums Sample Bass Portable Beat Workstation, built in Blender as the centrepiece of a virtual studio for the Meta Quest 3. It is a render, not a photograph of a finished unit, and it is not a product announcement.</p>
+  <div class="model">
+    <figure><img src="img/dsb-3d-hero.png" width="1122" height="1402" loading="lazy" alt="Blender render of the Drums Sample Bass Portable Beat Workstation with a pad grid, three knobs, a colour screen and light-emitting diode meters"><figcaption class="cap">Hero render, Blender</figcaption></figure>
+    <figure><video controls muted loop playsinline preload="none" poster="img/dsb-3d-hero.png" aria-label="Turntable of the Drums Sample Bass Portable Beat Workstation 3D model"><source src="img/dsb-3d-turntable.mp4" type="video/mp4"></video><figcaption class="cap">Turntable, Blender</figcaption></figure>
+  </div>
+  <h3 style="margin-top:36px">Breakdown of the build</h3>
+  <table>
+    <tr><th>Stage</th><th>What was built</th></tr>
+    <tr><td>Dimensions</td><td>Footprint of 192 by 235 millimetres. Case profile measured from side and front photographs and scaled to the manufacturer's published dimensions: 23.7 millimetres tall at the front, 46.3 millimetres at the rear, a 21.2 degree display slope and a rear face that leans back 13.3 millimetres.</td></tr>
+    <tr><td>Layout</td><td>Controls placed from pixel coordinates on the device reference image: a four by four pad grid, three black knobs, an orange main volume knob, a blue data wheel, a fader, transport and function keys, a colour screen, light-emitting diode level meters and a speaker grille.</td></tr>
+    <tr><td>Materials</td><td>Brushed aluminium case, matte black fascia, rubber pad faces, soft-touch grained palm rest and rubber feet. The pads, meters and indicator lights use emissive materials so they glow in the scene.</td></tr>
+    <tr><td>Labels</td><td>All printed labels are modeled as text, then replaced in the headset build by sharp text panels packed into a single texture.</td></tr>
+    <tr><td>Export</td><td>Exported as a glTF binary file of about 3,900 triangles and 3 megabytes, small enough to load quickly on the headset.</td></tr>
+    <tr><td>Interaction</td><td>37 meshes (the 16 pads and the buttons) are mapped to controls, and the three knobs, main volume knob, fader and data wheel are set up to turn or slide under a controller or a pinch gesture.</td></tr>
+    <tr><td>Performance</td><td>Static meshes are merged, taking the scene from 326 draw calls to 119, against a Meta Quest 3 budget of roughly 100 to 150.</td></tr>
+  </table>
+  <p class="note"><b>Status:</b> modeling and the interaction work are verified on a desktop browser. Frame rate and controller input are not yet verified on the headset.</p>
+</div></section>
+
+<section id="compatibility"><div class="wrap">
+  <span class="eyebrow">01 · Compatibility and downloads</span>
+  <h2>Check your exact setup first</h2>
+  <p>On MPC Sample, find the firmware version in Menu, then Settings. Unlisted or unknown setups are unverified. This table follows <a href="https://www.henryskillz.com/dsb#compatibility">henryskillz.com/dsb</a>, which is the current source.</p>
+  <table class="stack">
+    <thead><tr><th>Setup</th><th>Status</th></tr></thead>
+    <tbody>
+    <tr><td>MPC Sample · HS FX support</td><td>HS FX support on firmware 1.3.0.12 with SampQOL 0.4.2 is unverified. <a href="https://www.henryskillz.com/mpc-sample#sampqol-efx">Historical FX screens and support notes</a>.</td></tr>
+    <tr><td>MPC Sample · HS Boot Preview 7</td><td>Firmware 1.3.0.12, 1.4.0.7 and 1.4.0.8. Developer preview, ZIPs on hold. <a href="https://www.henryskillz.com/dsb-guide#hs-boot-downloads">Preview status and firmware notes</a>.</td></tr>
+    <tr><td>MPC Sample · stock 1.4</td><td>ZIPs on hold. Hardware validation pending. <a href="https://www.henryskillz.com/mpc-sample#stock-14">Stock effects test notes</a>.</td></tr>
+    <tr><td>Larger MPC and desktop hosts</td><td>Unverified for this launch.</td></tr>
+    </tbody></table>
+</div></section>
+
+<section id="effects"><div class="wrap">
+  <span class="eyebrow">02 · The effects</span>
+  <h2>Nine HS effects for drums, bass and the bus</h2>
+  <p>Each one has its own screen drawn for the Sample's 2.4" display, with live meters and response curves where they help. Give a break some drive, bring a bass line into focus or control how hard a drum bus hits.</p>
+  <table class="stack">
+    <thead><tr><th>Effect</th><th>Category</th><th>What it does</th></tr></thead>
+    <tbody>
+    <tr><td>HS Saturator</td><td class="catg">Harmonic</td><td>Saturation for drums and bass</td></tr>
+    <tr><td>HS Channel Strip</td><td class="catg">Harmonic</td><td>Console-style channel: filters, 4-band EQ, compressor, gate, de-esser</td></tr>
+    <tr><td>HS Bus Compressor</td><td class="catg">Dynamics</td><td>Bus compressor with a sidechain high-pass</td></tr>
+    <tr><td>HS Pump</td><td class="catg">Dynamics</td><td>Stepped feedback compressor, 1:1 to 20:1, with an Opto release, attack modifier and output saturation</td></tr>
+    <tr><td>HS Heat</td><td class="catg">Harmonic</td><td>Eight drive circuits into a multimode filter, with dirt, a 2-band EQ, an envelope follower and an LFO</td></tr>
+    <tr><td>HS Para EQ</td><td class="catg">EQ / Filter</td><td>Parametric EQ with a response-curve display</td></tr>
+    <tr><td>HS Crush</td><td class="catg">Dynamics</td><td>Character compressor: eight curves from 1:1 to Max, Opto mode, detector filters, two distortion modes, a British-style mode and a gain-reduction meter</td></tr>
+    <tr><td>HS Bass Focus</td><td class="catg">EQ / Filter</td><td>Splits at a crossover (30 to 500 Hz), makes the lows mono and sets their level. The highs pass untouched</td></tr>
+    <tr><td>HS Tube Strip</td><td class="catg">Harmonic</td><td>Tube drive, 6 dB/oct high-pass, opto compressor with a gain-reduction meter, 4-band EQ before or after, side-chain EQ for de-essing</td></tr>
+    </tbody></table>
+  <div class="note"><b>These are historical screens.</b> They show HS FX running in SampQOL. They do not establish support for SampQOL 0.4.2.</div>
+
+  <div class="screens">
+    <figure class="shot"><img width="320" height="240" src="img/hs-saturator.png" alt="HS Saturator: Drive, Tone and Mix knobs"><figcaption class="cap">HS Saturator</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-channel-strip.png" alt="HS Channel Strip controls"><figcaption class="cap">HS Channel Strip</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-channel-deesser.png" alt="HS Channel Strip DESS page with Frequency, Threshold and Range"><figcaption class="cap">HS Channel Strip, de-esser page</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-bus-compressor.png" alt="HS Bus Compressor controls"><figcaption class="cap">HS Bus Compressor</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-pump.png" alt="HS Pump compress page with ratio lamps"><figcaption class="cap">HS Pump</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-crush.png" alt="HS Crush with gain-reduction LEDs and ratio lamps"><figcaption class="cap">HS Crush</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-heat.png" alt="HS Heat character page with circuit lamps"><figcaption class="cap">HS Heat, character page</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-heat-filter.png" alt="HS Heat filter page"><figcaption class="cap">HS Heat, filter page</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-tube-strip.png" alt="HS Tube Strip tube page"><figcaption class="cap">HS Tube Strip</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-para-eq.png" alt="HS Para EQ response display"><figcaption class="cap">HS Para EQ</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-bass-focus.png" alt="HS Bass Focus live response curve"><figcaption class="cap">HS Bass Focus</figcaption></figure>
+    <figure class="shot"><img width="320" height="240" src="img/eq-page-grid.png" alt="Stock MPC EQ page with the dB and frequency grid"><figcaption class="cap">dB and Hz grid on the stock EQ page</figcaption></figure>
+  </div>
+  <p class="cap" style="margin-top:28px">Every screen on this page is a historical emulator capture. Current status is in section 05.</p>
+</div></section>
+
+<section id="workflow"><div class="wrap">
+  <span class="eyebrow">03 · Workflow</span>
+  <h2>Tools around the effects</h2>
+  <p>Workflow tools from the SampQOL-based kit, shown in historical emulator captures. Check section 01 before relying on any of them on your setup.</p>
+  <div class="screens">
+    <figure class="shot"><img width="320" height="240" src="img/seq-desk.png" alt="SEQ page redrawn as a desk with a VU meter">
+      <h3>SEQ page as a desk</h3><p>Tempo, bars and Rec Quant redrawn as a desk panel with a VU meter and output LEDs. Every stock control works as before.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/seq-meters.png" alt="METERS page with VU meters and LUFS readings">
+      <h3>Meters</h3><p>B2 on the SEQ page: left and right VU, loudness Momentary, Short-term and Integrated (EBU R128) and peak hold.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/graphic-mixer.png" alt="Channel mixer drawn as a console">
+      <h3>Graphic mixer</h3><p>SampQOL's Ch. Mixer and Pad Mixer as a console: eight strips a page with pan, mute, solo, fader and a stereo meter.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-presets.png" alt="Eight preset slots with load and save controls">
+      <h3>Presets</h3><p>Hold B2 for half a second on seven of the effects. Eight slots each, saved on the card under <code>MPC-Sample/Presets</code>, so they work in other projects.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/chain-loaded.png" alt="Track renamed drums with the Chain loaded box">
+      <h3>Track chains</h3><p>Rename a track VOX, DRUMS or BASS and, if it has no inserts yet, its chain loads. Add a # to a name, like KEYS#, to save your own.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/stems-on-pads.png" alt="Stems saved and loaded on pads A02 to A05">
+      <h3>Stems (optional)</h3><p>Split a sample into Vocals, Drums, Bass and Other on the MPC, no computer. Optional, about 92 MB. Nothing above 11 kHz comes through.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/browser-key-tag.png" alt="Browser row tagged with key and BPM">
+      <h3>Key and BPM in the browser</h3><p>Preview a WAV or MP3 and its row shows the key and tempo, like C# MIN 75 BPM.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/stems-chooser.png" alt="Stems chooser with Vocals, Drums, Bass and Other ticked">
+      <h3>Stems chooser</h3><p>Tick the stems you want, choose Separate or Sum, then Go. A pad split loads the stems onto the next empty pads.</p></figure>
+    <figure class="shot"><img width="320" height="240" src="img/hs-page-label.png" alt="HS Drive Sat on page 2 of 3 with the page label">
+      <h3>Page label</h3><p>On effects with more than one page, the middle screen button shows PAGE 2/3. Press for the next page, SHIFT and press to go back.</p></figure>
+  </div>
+  <div class="pair">
+    <div><h3>Key bus and MOD</h3><p>HS Pump and HS Crush can send to or key from bus A to D. Seven HS effects have a MOD page: pick a bus as the source, a knob as the target and a depth. Off by default, so old projects sound the same.</p></div>
+    <div><h3>One Bypass</h3><p>Every HS effect uses the Bypass button above the screen. Projects that used the old Bypass knobs still open.</p></div>
+  </div>
+</div></section>
+
+<section id="setup"><div class="wrap">
+  <span class="eyebrow">04 · Setup</span>
+  <h2>Before you prepare a card</h2>
+  <p>Check the exact setup and download status first. This launch provides documentation and support for unverified installs.</p>
+  <ol class="steps">
+    <li><div><b>Check</b> your device and exact firmware against <a href="https://www.henryskillz.com/dsb#compatibility">the compatibility list</a>.</div></li>
+    <li><div><b>Copy the card</b> to a separate location and check the backup before moving or replacing any files.</div></li>
+    <li><div><b>Keep the original card</b> available.</div></li>
+  </ol>
+  <p style="margin-top:24px"><a href="https://www.henryskillz.com/dsb-guide#safe-setup">Backup and recovery guidance</a> · <a href="https://www.henryskillz.com/dsb-guide#community">Official community sources</a></p>
+</div></section>
+
+<section id="status"><div class="wrap">
+  <span class="eyebrow">05 · Status</span>
+  <h2>What is verified, and what is not</h2>
+  <table class="stack">
+    <thead><tr><th>Status</th><th>What it covers</th></tr></thead>
+    <tbody>
+    <tr><td>Unverified</td><td>HS FX support on firmware 1.3.0.12 with SampQOL 0.4.2. Larger MPC and desktop hosts.</td></tr>
+    <tr><td>Pending</td><td>Recommended installs, until exact-build hardware verification. Hardware validation of the stock 1.4 effects on a real MPC Sample.</td></tr>
+    <tr><td>On hold</td><td>ZIP downloads, pending distribution review.</td></tr>
+    <tr><td>Historical</td><td>Every screenshot on this page. They are emulator captures of HS FX running in SampQOL.</td></tr>
+    </tbody></table>
+  <div class="note">Every unit and card is different. Back up your card first, and <a href="https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues">report an issue</a> with the model, firmware, release version, what you did and what happened.</div>
+</div></section>
+
+<section id="recovery"><div class="wrap">
+  <span class="eyebrow">06 · Recovery</span>
+  <h2>Getting back to stock</h2>
+  <table class="stack">
+    <thead><tr><th>Situation</th><th>Fix</th></tr></thead>
+    <tbody>
+    <tr><td>SD-only DSB Boot setup</td><td>Power off before removing the card, then restart without it to return to Stock.</td></tr>
+    <tr><td>Other setups</td><td>Follow the original developer's recovery guidance.</td></tr>
+    <tr><td>Cannot recover</td><td>Contact support with the exact firmware, release and screen message. See <a href="https://www.henryskillz.com/dsb-guide#safe-setup">backup and recovery</a>.</td></tr>
+    </tbody></table>
+</div></section>
+
+<section id="press"><div class="wrap">
+  <span class="eyebrow">07 · Press</span>
+  <h2>About, credits and contact</h2>
+  <figure style="margin:0 0 24px;max-width:720px"><img src="img/henry-skillz.jpg" width="1086" height="724" loading="lazy" alt="Henry Skillz in a checkered bucket hat and sunglasses, leaning on the open door of a lowrider in black and white" style="display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px"><figcaption class="cap">Henry Skillz. Photo: JBP Media</figcaption></figure>
+  <p>Made by Henry Skillz, a DJ, producer and creative from Melbourne. Ableton Live and an Akai MPC.</p>
+  <div class="contact">
+    <div><b>Email</b><a href="mailto:djskillz@me.com">djskillz@me.com</a></div>
+    <div><b>Web</b><a href="https://www.henryskillz.com">henryskillz.com</a></div>
+    <div><b>Instagram</b><a href="https://www.instagram.com/henryskillz/">@henryskillz</a></div>
+    <div><b>YouTube</b><a href="https://www.youtube.com/@henryskillz">@henryskillz</a></div>
+  </div>
+  <p style="margin-top:28px">Credits: <a href="https://github.com/snarebes/SampQOL-OS">SampQOL OS</a> by Snare Bes (not included), <a href="https://github.com/orrpunk-art/mpc-sample-root-ssh">mpc-sample-root-ssh</a> by orrpunk-art, and the MPC-Forums community. Full notices in <a href="https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES</a>. HenrySkillz code is MIT licensed.</p>
+</div></section>
+</main>
+
+<div class="checker" aria-hidden="true"></div>
+<footer><div class="wrap">
+  <span>HenrySkillz D.S.B Effects / Unofficial. Not affiliated with Akai Professional.<br>
+  Akai Professional, MPC and MPC Sample are trademarks of inMusic Brands, Inc.</span>
+  <a href="#">Back to top</a>
+</div></footer>
+</body>
+</html>

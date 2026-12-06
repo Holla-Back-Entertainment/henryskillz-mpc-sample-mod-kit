@@ -1,7 +1,8 @@
 # Install guide, step by step
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 This guide assumes you have never modded anything. Follow it in order and don't skip the backup.
-It takes about 15 minutes.
 
 **You need:**
 - An Akai **MPC Sample** on firmware **1.3.0** (1.3.0.12)
@@ -12,6 +13,8 @@ It takes about 15 minutes.
 **You don't need:** coding, a terminal, Python, AI tools, a GitHub account or any app to install.
 
 ---
+
+> Already have another OS on your card, or want several? Read the [multi-boot guide](MULTI-BOOT-GUIDE.md) first.
 
 ## Step 1. Check your MPC's firmware
 
@@ -26,7 +29,7 @@ This kit, and SampQOL itself, only run on firmware **1.3.0** (1.3.0.12). Not sur
 2. Make a folder on your computer called `MPC card backup` with today's date.
 3. Copy **everything** on the SD card into that folder.
 
-Your projects and samples are now safe whatever happens.
+You now have a copy of your projects and samples.
 SampQOL's own manual warns that a failed project load can delete samples, so keep making backups.
 
 ## Step 3. Make sure the card is exFAT
@@ -46,9 +49,9 @@ Then copy your backup back onto the card.
 ## Step 4. Download SampQOL 0.3.0 (from its author)
 
 1. Go to the [official SampQOL OS releases page](https://github.com/snarebes/SampQOL-OS/releases).
-2. Find **v0.3.0** (the latest) and, under *Assets*, click **`SampQOL-OS-v0.3.0.zip`**.
+2. Find **v0.3.0** and, under *Assets*, click **`SampQOL-OS-v0.3.0.zip`**.
 
-0.3.0 passed a power-off cold boot and the full feature checks on a real MPC Sample on 18 Nov 2026. Older versions are not accepted.
+Older versions are not accepted. SampQOL 0.4.x is unverified with the HS effects. The 18 Nov 2026 test of 0.3.0 is a historical record: see [Compatibility](COMPATIBILITY.md).
 
 Get it only from that page. It's the author's official download, and the installer checks it's the exact file.
 
@@ -87,7 +90,7 @@ and a **Download autorun-hs.zip** link. Click it.
 ## Step 8. Copy it to the SD card
 
 1. Open the SD card on your computer.
-2. If there's already a folder called `autorun` on it, rename that to `autorun-old`.
+2. If there's already a folder called `autorun` on it, rename that to `autorun-old`. Don't delete or replace it: it's your way back.
 3. Drag the new **`autorun`** folder onto the **top level** of the card, not inside another folder.
 
 The card should look like this:
@@ -132,7 +135,7 @@ Wherever you choose an insert effect (for example a pad's insert slots in the **
 - **Dynamics:** HS Bus Compressor, HS Pump, HS Crush
 - **EQ / Filter:** HS Para EQ, HS Bass Focus
 
-HS HF Exciter, HS Drive Sat and the stock Bus Compressor are no longer in the menu (it has 40 rows), but projects that already use them still open with them.
+HS HF Exciter, HS Drive Sat and the stock Bus Compressor are no longer in the menu (it has 40 rows), but projects that already use them still open with them. On SampQOL 0.3.0 only seven HS rows fit, so HS Saturator and HS Tube Strip are left out too: hide AIR Lo-Fi and AIR Pitch Shifter in SampQOL's settings to bring them back.
 
 ![Insert effects list showing the HS Harmonic effects](https://raw.githubusercontent.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/main/assets/screens/hs-effects-list.png)
 
@@ -162,4 +165,5 @@ Start with one effect in one slot, make a small change, then bypass it to hear w
 ## Undo it
 
 Switch off and take the SD card out. That's it: without the card, the MPC is stock.
+Want your old setup back? Delete the new `autorun` folder and rename `autorun-old` back to `autorun`.
 More options: [RECOVERY.md](RECOVERY.md). Something not right: [FAQ.md](FAQ.md).

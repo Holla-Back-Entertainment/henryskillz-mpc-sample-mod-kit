@@ -1,5 +1,7 @@
 # FAQ
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 ### Can this break my MPC?
 It doesn't change anything inside the MPC. Everything runs from the SD card and is gone when you switch off.
 Without the card, the MPC starts exactly as stock. The real risk is to your projects and samples, which is why the guide starts with a backup.
@@ -9,7 +11,7 @@ It's an unofficial mod. Akai and inMusic don't support it, and using it may affe
 Before you contact them about any problem, take the SD card out and check the problem also happens on a stock MPC.
 
 ### Is it free?
-Yes, and it always will be. If you want to support the work, see [Support](../README.md#support-the-work). It's optional and unlocks nothing.
+Yes. The kit is free and MIT-licensed. If you want to support the work, see [Support](../README.md#support-the-work). It's optional and unlocks nothing.
 
 ### Why do I have to download SampQOL separately?
 SampQOL OS is Snare Bes's work and his license says it's only shared from his official page. So this kit never includes it.
@@ -20,7 +22,7 @@ You download it from him, and the installer adds the HenrySkillz files to your c
 Please **don't** take HenrySkillz problems to the SampQOL author or to Akai. To check whether a problem is ours or SampQOL's, try plain SampQOL (from its official zip) without these add-ons.
 
 ### The installer says "This SampQOL build is not supported"
-You have a different version or a changed file. Download `SampQOL-OS-v0.3.0.zip` again from the [official page](https://github.com/snarebes/SampQOL-OS/releases) and use that.
+You have a different version or a changed file. For the HS effects you need SampQOL 0.3.0: download `SampQOL-OS-v0.3.0.zip` again from the [official page](https://github.com/snarebes/SampQOL-OS/releases/tag/v0.3.0) and use that. (Newer 0.4.x copies are only packaged with the boot picker, without HS effects.)
 
 ### The installer says a file "was changed"
 Something in that SampQOL copy was edited. Use a fresh download, not a folder that has been on an SD card.
@@ -28,10 +30,18 @@ Something in that SampQOL copy was edited. Use a fresh download, not a folder th
 ### The installer says the add-ons are "already installed"
 You gave it a folder it already patched. Start again from the original SampQOL zip.
 
-### SampQOL released a new version. Can I use it?
-Not until this kit is updated for it. Every new SampQOL version is checked and tested on a real MPC Sample before the installer accepts it.
-The installer accepts 0.3.0, the latest. 0.3.0 passed a power-off cold boot and the full feature checks on a real MPC Sample on 18 Nov 2026.
-Keep using 0.3.0 with the HS effects, or plain new SampQOL without them. Watch this repository (**Watch > Custom > Releases**) to hear when it's updated.
+### HS Saturator and HS Tube Strip aren't in the insert menu
+On SampQOL 0.3.0 the menu fits seven of the nine HS effects. Hide SampQOL's two AIR effects (AIR Lo-Fi and AIR Pitch Shifter) in its settings and they come back. Projects that already use them open as normal.
+
+### My Sample is on firmware 1.4. Can I use this?
+No. This kit and the D.S.B Boot card are for firmware 1.3.0 (1.3.0.12) only. On 1.4 the Sample may skip the card and start stock. A separate 1.4.0.7 build (D.S.B Performance) is in testing and not public yet: ask on the [issues page](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues).
+
+### I have SampQOL 0.4.x (0.4.0, 0.4.1, 0.4.2). Do the HS effects work?
+**Not yet.** The HS effects hook into exact spots inside SampQOL, and those spots moved in 0.4.x. Support for them is still being built and has not been tested on a real MPC Sample.
+- **To use the HS effects today:** download SampQOL **0.3.0** from the [official page](https://github.com/snarebes/SampQOL-OS/releases/tag/v0.3.0) and use the installer with that.
+- **If you want to stay on 0.4.x:** the installer will still package your copy with the D.S.B Boot picker. That package has no HS effects, and it is not an effects install.
+- Already on 0.3.0 with the HS effects? Keep it there. Don't swap in a 0.4.x folder.
+Watch this repository (**Watch > Custom > Releases**) to hear when 0.4.x gets HS effects.
 
 ### The MPC starts normally, with no SampQOL and no HS screen
 The MPC skipped the card's `autorun` folder. Check:

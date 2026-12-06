@@ -1,5 +1,7 @@
 # Troubleshooting
 
+> **Status, 2 Dec 2026.** Check the exact device, firmware and download status on [henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility) before you prepare a card. Recommended installs are pending exact-build hardware verification. This page is documentation for an unverified install.
+
 ## The MPC starts normally and no splash appears
 
 - Confirm the folder is named exactly `autorun` and is at the top level of the SD card.

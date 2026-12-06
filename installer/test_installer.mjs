@@ -23,7 +23,7 @@ if (src) {
 
 // Synthetic mode: the template with a placeholder add-on (no build needed, runs in CI).
 // Real mode: the BUILT page (run ./build.sh first), so the output carries the real add-ons and can boot.
-const page = src ? "../docs/install/index.html" : "./template.html";
+const page = src ? "../dist/henryskillz-mpc-sample-installer.html" : "./template.html";
 let core = fs.readFileSync(new URL(page, import.meta.url), "utf8").match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 // The supported list from make_installer.py (synthetic mode; the built page already has it).
 const known = Object.fromEntries([...fs.readFileSync(new URL("./make_installer.py", import.meta.url), "utf8")
@@ -62,4 +62,11 @@ if (outDir) for (const [p, d] of out) { fs.mkdirSync(path.dirname(path.join(outD
 const html = fs.readFileSync(new URL("./template.html", import.meta.url), "utf8");
 assert.match(html, /<input type="checkbox" id="styling">/, "styling checkbox must exist and be unticked");
 assert.match(html, /getElementById\("styling"\)\.checked[\s\S]{0,80}hs\/list-styling\.on/, "marker written only when ticked");
+// SampQOL 0.5.0 layout (one .so per firmware, no mpcqol.so): a clear "not packaged yet" message, not "No mpcqol.so found".
+const rootAt = new Function(html.match(/function rootAt\(entries\) \{[\s\S]*?\n\}/)[0] + "; return rootAt;")();
+const v050 = ["autorun.sh", "autorun/autorun.sh", "autorun/qol-run.sh", "autorun/mpcqol-130.so", "autorun/mpcqol-1408.so"]
+  .map(p => ["SampQOL-OS-v0.5.0/" + p, null]);
+assert.throws(() => rootAt(v050), /SampQOL 0\.5\.0 or newer\. This page cannot package it yet/);
+assert.throws(() => rootAt([["notes/readme.txt", null]]), /No mpcqol\.so found/);
+assert.equal(rootAt([["x/mpcqol.so", 1], ["x/qol-run.sh", 2]]).size, 2, "a mpcqol.so release still resolves");
 console.log(`installer ok (${src ? "real" : "synthetic"} SampQOL ${version}, ${out.size} files)`);
