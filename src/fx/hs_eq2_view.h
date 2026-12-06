@@ -15,6 +15,7 @@ static const void *eq2_descriptor, *dist_descriptor;
 static float (*dist_gr)(const void *);
 static const void *tube_descriptor;
 static float (*tube_gr)(const void *);
+static int (*read_controls)(const void *, const char **, float *, float *, float *, unsigned char *, int);
 static unsigned (*eq2_tap)(const void *, float *, unsigned, unsigned long *);
 typedef int (*mod_knob_fn)(const void *, int *);
 /* MOD effects: descriptor and hs_<name>_mod_knob (hs_mod.h), by enum effect; NULL for the rest. */
@@ -52,6 +53,7 @@ static int eq2_link(void)
     live_unlock = (void (*)(void))dlsym(lib, "hs_ladspa_unlock");
     dist_descriptor = dlsym(lib, "hs_crush_descriptor");
     dist_gr = (float (*)(const void *))dlsym(lib, "hs_crush_gr");
+    read_controls = dlsym(lib, "hs_ladspa_controls");
     tube_descriptor = dlsym(lib, "hs_tube_strip_descriptor");
     tube_gr = (float (*)(const void *))dlsym(lib, "hs_tube_strip_gr");
     for (int k = 0; k <= HS_TUBE_STRIP; ++k) {
@@ -97,6 +99,18 @@ static float dist_open_gr(void)
 static float tube_open_gr(void)
 {
     return live_gr(tube_gr, tube_descriptor);
+}
+
+/* Read the same port the preset saves. The 74-step knob graphic loses precision. */
+static int tube_open_drive_percent(void)
+{
+    void *handle = eq2_link() ? open_handle(tube_descriptor) : NULL;
+    float values[TS_COUNT], low[TS_COUNT], high[TS_COUNT];
+    unsigned char flags[TS_COUNT];
+    if (!handle || !read_controls ||
+        read_controls(handle, NULL, values, low, high, flags, TS_COUNT) <= TS_GR_DRIVE)
+        return -1;
+    return (int)lroundf(values[TS_GR_DRIVE]);
 }
 
 /* The open MOD effect's live target (-1: none, or it cannot be read) and *delta, the knob steps

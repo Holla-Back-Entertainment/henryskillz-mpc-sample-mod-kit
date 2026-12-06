@@ -677,6 +677,11 @@ static int live_tick(struct effect_page *page)
     static const int steps[] = {1, 2, 3, 4, 6, 8, 10, 14, 20, 30};
     static int drawn[2] = {-2, -2};
     int tube = kind == HS_TUBE_STRIP;
+    if (tube && tube_section(NULL) == 7) {
+        int percent = tube_open_drive_percent();
+        moved |= percent != tube_drive_percent;
+        tube_drive_percent = percent;
+    }
     float db = tube ? tube_open_gr() : dist_open_gr();
     if (tube) tube_gr_db = db; else dist_gr_db = db;
     int lit = db < 0 ? -1 : 0;                     /* redraw only when the lit LED count changes */
