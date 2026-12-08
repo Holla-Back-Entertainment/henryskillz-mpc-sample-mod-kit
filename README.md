@@ -6,6 +6,8 @@
 
 **Nine insert effects for the Akai MPC Sample, with workflow tools around them.**
 
+> **Looking for D.S.B itself?** D.S.B turns the MPC Sample into a workstation for sequencing, editing samples and mixing through HS effects, running from an SD card. It is coming soon, and this repo is not it. **[Join the tester list at hsdsb.app](https://hsdsb.app)**. This repo is the free HS effects pack for SampQOL OS.
+
 > **Status, 2 Dec 2026: check before you prepare a card.** Recommended installs are pending exact-build hardware verification. HS FX support on firmware 1.3.0.12 with SampQOL 0.4.2 is unverified. Current device, firmware and download status is on **[henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility)**.
 
 ### [Check status and compatibility](https://www.henryskillz.com/dsb#compatibility) · [Press page](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/)
