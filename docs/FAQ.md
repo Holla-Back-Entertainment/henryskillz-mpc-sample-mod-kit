@@ -53,5 +53,13 @@ No. This kit is for the **MPC Sample** on firmware 1.3.0 only.
 No. The `henryskillz-mpc-sample-starter` zip is an optional test card. It only shows the HenrySkillz screen and then starts the normal MPC. **It has no effects.**
 Use it if you want to check your card works before installing.
 
+### Do I have to format my SD card and lose my samples?
+No. If the card is already exFAT (most are), nothing gets erased: you only add the `autorun` folder and your projects and samples stay where they are.
+You only format a card that isn't exFAT. Copy everything to your computer first, format, then copy it back. [Install guide, Steps 2 and 3](INSTALL-GUIDE.md#step-2-back-up-your-sd-card) walk you through it.
+
+### My guitar sounds really quiet plugged straight in
+That's the guitar's level, not the mod. A guitar pickup puts out much less signal than the synths, phones and mixers the MPC's input is made for, and the level is set before any software sees the audio.
+Put a DI box, a preamp or any pedal with a boost between the guitar and the MPC. Turning it up with an HS effect afterwards turns the hiss up too.
+
 ### Is my data sent anywhere?
 No. The installer page runs in your browser and never uploads your files. The online version only loads one helper library (JSZip, for zip files) from cdnjs.
