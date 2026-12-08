@@ -11,12 +11,21 @@
 #include <time.h>
 #include "../common/qol_map.h"
 
-enum { W = 320, H = 256 };
+enum { W = 320, H = 256, CONSOLE_H = 106 };
 typedef void (*frame_fn)(int, int, const char *, int, int, void *, void *, void *);
 typedef void (*overlay_fn)(int, const void *, int);
 static frame_fn original_frame;
 static overlay_fn overlay_update_fn;
-static uint32_t console_pixels[W * H];
+static uint32_t console_pixels[2][W * H];
+static unsigned last_console;
+
+struct mixer_frame {
+    const struct qol_map *map;
+    uintptr_t base;
+    int view;
+    int painted;
+};
+static _Thread_local struct mixer_frame *active_frame;
 
 static inline uint32_t rgb(unsigned r, unsigned g, unsigned b) { return (r << 16) | (g << 8) | b; }
 
@@ -76,7 +85,12 @@ static void text(uint32_t *p, int x, int y, const char *s, int max, uint32_t c)
 }
 static float f32(const uint8_t *s,int off){ float v; memcpy(&v,s+off,4); return isfinite(v)?v:0.0f; }
 static int i32(const uint8_t *s,int off){ int v; memcpy(&v,s+off,4); return v; }
-static int meter_y(float v){ if(!(v>.0001f))return 90; float db=10*log10f(v); if(db>6)db=6;if(db<-54)db=-54;return 28+(int)((6-db)*60/60); }
+static int meter_y(float v)
+{
+    if (v < 0.000003981072f) return 90; /* -54 dB in the power snapshot */
+    float db = fminf(6.0f, 10.0f * log10f(v));
+    return 28 + (int)(6.0f - db);
+}
 static int fader_y(float v){ if(!(v>.001f))return 87; float db=20*log10f(v);if(db>10)db=10;if(db<-50)db=-50;return 31+(int)((10-db)*56/60); }
 static void meter(uint32_t *p,int x,const uint8_t *s,int ch)
 {
@@ -89,11 +103,13 @@ static uint32_t strip_colour(const uint8_t *s)
     uint32_t bgr;memcpy(&bgr,s+40,4);unsigned r=bgr&255,g=(bgr>>8)&255,b=(bgr>>16)&255;return (r|g|b)?rgb(r,g,b):rgb(205,211,216);
 }
 
-static void draw_console(const struct qol_map *q,uintptr_t base,int view)
+static void draw_console(const struct qol_map *q,uintptr_t base,int view,uint32_t *p)
 {
-    const uint8_t *snap=(const uint8_t *)(base+q->mix_snapshot); uint32_t *p=console_pixels;
-    int count=i32(snap,4),selected=*(int *)(base+q->mix_selected+(uintptr_t)view*4u),editing=*(int *)(base+q->mix_editing+(uintptr_t)view*4u);
-    int first=selected>=0?(selected/8)*8:0; memset(p,0,sizeof(console_pixels)); rect(p,0,0,W,106,rgb(7,9,11)); rect(p,0,0,W,2,rgb(200,6,28)); /* red brand bar */
+    const uint8_t *snap=(const uint8_t *)(base+q->mix_snapshot);
+    int count=i32(snap,4);
+    int selected=__atomic_load_n((int *)(base+q->mix_selected+(uintptr_t)view*4u), __ATOMIC_RELAXED);
+    int editing=__atomic_load_n((int *)(base+q->mix_editing+(uintptr_t)view*4u), __ATOMIC_RELAXED);
+    int first=selected>=0?(selected/8)*8:0; rect(p,0,0,W,CONSOLE_H,rgb(7,9,11)); rect(p,0,0,W,2,rgb(200,6,28)); /* red brand bar */
     for(int slot=0;slot<8;++slot){
         int idx=first+slot,x=4+slot*39;const uint8_t *s=idx<count?snap+12+idx*q->strip_bytes:0;int sel=idx==selected&&s;
         rect(p,x,1,36,105,sel?rgb(29,35,40):rgb(18,22,26));frame(p,x,1,36,105,rgb(48,56,62));
@@ -108,18 +124,59 @@ static void draw_console(const struct qol_map *q,uintptr_t base,int view)
         text(p,x+(36-text_width(out,5))/2,96,out,5,rgb(148,161,170));
         if(sel){uint32_t c=editing?rgb(255,205,25):rgb(76,184,231);frame(p,x-1,0,38,106,c);if(editing)frame(p,x+1,2,34,102,rgb(145,111,9));}
     }
-    if(!overlay_update_fn)overlay_update_fn=(overlay_fn)dlsym(RTLD_NEXT,"overlay_update");if(overlay_update_fn)overlay_update_fn(q->mixer,p,1);
 }
 
-static long mixer_drawn_ms;   /* atomic: when the console last drew */
+static long mixer_frame_ms;
 static long now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000L + t.tv_nsec / 1000000; }
 
 /* hs-fx.so (hs_fx_flip.c) holds the glass still while this is true, so playback redraws of the stock
-   page underneath never flash through the console (3 of 25 grabs, 14 Nov 2026). The console redraws
-   on every mixer refresh, so a quiet 150 ms means the page is gone.
+   page underneath never flash through the console (3 of 25 grabs, 14 Nov 2026). A quiet 150 ms
+   without a mixer frame means the page is gone.
    ponytail: recency, not a page id; leaving the mixer can hold the old frame up to 150 ms. */
 __attribute__((visibility("default")))
-int hs_mixer_up(void) { return now_ms() - __atomic_load_n(&mixer_drawn_ms, __ATOMIC_RELAXED) < 150; }
+int hs_mixer_up(void)
+{
+    long last_frame = __atomic_load_n(&mixer_frame_ms, __ATOMIC_RELAXED);
+    return last_frame && now_ms() - last_frame < 150;
+}
+
+static overlay_fn next_overlay(void)
+{
+    overlay_fn update = __atomic_load_n(&overlay_update_fn, __ATOMIC_RELAXED);
+    if (!update) {
+        update = (overlay_fn)dlsym(RTLD_NEXT, "overlay_update");
+        if (update) __atomic_store_n(&overlay_update_fn, update, __ATOMIC_RELAXED);
+    }
+    return update;
+}
+
+static void paint_console(const struct mixer_frame *current, overlay_fn update, int force)
+{
+    unsigned next = last_console ^ 1;
+    uint32_t *pixels = console_pixels[next];
+    draw_console(current->map, current->base, current->view, pixels);
+    /* SampQOL may skip its upload when its own fader and meter pixels match.
+       Check the HS pixels too because the console uses a different scale. */
+    if (force || !hs_mixer_up() ||
+        memcmp(pixels, console_pixels[last_console], CONSOLE_H * W * sizeof(*pixels))) {
+        update(current->map->mixer, pixels, 1);
+        last_console = next;
+    }
+    __atomic_store_n(&mixer_frame_ms, now_ms(), __ATOMIC_RELAXED);
+}
+
+void overlay_update(int mode, const void *buf, int flag)
+{
+    overlay_fn update = next_overlay();
+    if (!update) return;
+    struct mixer_frame *current = active_frame;
+    if (current && mode == current->map->mixer && buf && flag) {
+        current->painted = 1;
+        paint_console(current, update, 1);
+        return;
+    }
+    update(mode, buf, flag);
+}
 
 __attribute__((visibility("default")))
 void mixview_frame(int view,int mode,const char *label,int arg3,int arg4,void *arg5,void *arg6,void *arg7)
@@ -128,5 +185,18 @@ void mixview_frame(int view,int mode,const char *label,int arg3,int arg4,void *a
     static const struct qol_map *q; static uintptr_t base;
     if(!original_frame)original_frame=(frame_fn)dlsym(RTLD_NEXT,"mixview_frame");if(!original_frame)return;
     if(matched<0){q=qol_map(&base);matched=q&&qol_owns((void *)original_frame,base);}
-    original_frame(view,mode,label,arg3,arg4,arg5,arg6,arg7);if(matched){draw_console(q,base,view);__atomic_store_n(&mixer_drawn_ms,now_ms(),__ATOMIC_RELAXED);}
+    overlay_fn update = matched ? next_overlay() : NULL;
+    if (!update) {
+        original_frame(view,mode,label,arg3,arg4,arg5,arg6,arg7);
+        return;
+    }
+
+    /* SampQOL fills the snapshot before uploading the mixer layer. Substitute
+       the HS pixels in that upload and let the other layers update normally. */
+    struct mixer_frame current = { .map = q, .base = base, .view = view };
+    struct mixer_frame *previous = active_frame;
+    active_frame = &current;
+    original_frame(view,mode,label,arg3,arg4,arg5,arg6,arg7);
+    active_frame = previous;
+    if (!current.painted) paint_console(&current, update, 0);
 }

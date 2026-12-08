@@ -20,6 +20,11 @@ jobs:
           node-version: "22"
       - run: python -m unittest discover -s tests -v
       - run: node installer/test_installer.mjs
+      - name: Mixer updates levels and faders in one paint
+        run: |
+          gcc -O2 tests/check_mixer.c -o /tmp/check-mixer -lm -ldl
+          /tmp/check-mixer
+          /tmp/check-mixer unknown-build
       - name: Warp on import only warps loops
         working-directory: src/warp
         run: |
