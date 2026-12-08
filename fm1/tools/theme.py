@@ -8,7 +8,7 @@ html = html.replace("<title>FM-1 firmware</title>", "<title>D.S.B. for FM-1 | Fi
 html = html.replace("</head>", '  <link rel="stylesheet" href="dsb.css" />\n  </head>')
 html = html.replace(
     '<strong id="fwname">FM-1</strong>',
-    '<img src="dsb-logo.png" alt="Drums Sample Bass" class="dsb-logo" width="61" height="24" />'
+    '<img src="DSB-Wordmark-Editable.svg" alt="Drums Sample Bass" class="dsb-logo" width="61" height="18" />'
     '<strong id="fwname" hidden>D.S.B.</strong>',
 )
 html = html.replace('>Emulator</a>', '>Test bench</a>')
