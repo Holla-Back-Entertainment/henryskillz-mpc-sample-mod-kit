@@ -1,0 +1,4 @@
+variant,sample_rate,frames,blocks_per_batch,batches,p50_ns_per_block,p95_ns_per_block,p99_ns_per_block,max_batch_mean_ns_per_block
+baseline,48000,128,4096,201,0.977,0.977,1.465,1.465
+clock_begin_end,48000,128,4096,201,7.812,8.057,9.766,20.020
+clock_128_phase_reads,48000,128,4096,201,142.090,159.668,197.021,215.088

@@ -1,0 +1,16 @@
+{
+  "name": "HS Clock Probe",
+  "manufacturer": "Henry Skillz",
+  "version": "1.4.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "H3sD",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "file32": "VST/hs-clock-probe-arm32.so",
+  "file64": "VST/hs-clock-probe-arm64.so",
+  "description": "Opt-in engineering diagnostic for capturing MPC host timing. Stereo audio passes through.",
+  "author": "Henry Skillz",
+  "license": "MIT"
+}

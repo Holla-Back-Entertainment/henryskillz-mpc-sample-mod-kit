@@ -17,7 +17,7 @@ git -C .build/foma archive "$foma_revision" | tar -x -C .build/dsb
 rm -f .build/dsb/src/*.c
 cp firmware/src/* .build/dsb/src/
 cp firmware/firmware.json .build/dsb/
-cp firmware/web/dsb.css firmware/web/dsb-logo.png .build/dsb/web/
+cp firmware/web/dsb.css firmware/web/DSB-Wordmark-Editable.svg .build/dsb/web/
 python3 tools/theme.py .build/dsb/web/index.html
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
   -v "$root/.build/dsb:/work" "$toolchain" python3 tools/build.py

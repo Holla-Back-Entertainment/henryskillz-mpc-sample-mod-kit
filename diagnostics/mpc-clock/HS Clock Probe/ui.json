@@ -1,0 +1,135 @@
+{
+  "kit": "mono",
+  "pages": [
+    {
+      "name": "PROBE",
+      "controls": [
+        {
+          "param": "Capture",
+          "widget": "switch"
+        },
+        {
+          "param": "Capture #",
+          "widget": "knob"
+        },
+        {
+          "param": "Host Flags",
+          "widget": "knob"
+        },
+        {
+          "param": "Host BPM",
+          "widget": "knob"
+        },
+        {
+          "param": "Host PPQ",
+          "widget": "knob"
+        },
+        {
+          "param": "Playing Bit",
+          "widget": "knob"
+        },
+        {
+          "param": "Changed Bit",
+          "widget": "knob"
+        },
+        {
+          "param": "Sample Pos",
+          "widget": "knob"
+        },
+        {
+          "param": "Audio Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "Frames",
+          "widget": "knob"
+        },
+        {
+          "param": "Meter",
+          "widget": "knob"
+        },
+        {
+          "param": "Loop Start",
+          "widget": "knob"
+        },
+        {
+          "param": "Loop End",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace Row",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "TRACE",
+      "controls": [
+        {
+          "param": "Trace",
+          "widget": "switch"
+        },
+        {
+          "param": "Trace Count",
+          "widget": "knob"
+        },
+        {
+          "param": "First Backstep",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace Flags",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace BPM",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace PPQ",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace Pos",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace Frames",
+          "widget": "knob"
+        },
+        {
+          "param": "Audio Hash",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace View",
+          "widget": "switch"
+        },
+        {
+          "param": "Shown Row",
+          "widget": "knob"
+        },
+        {
+          "param": "Marker Offset",
+          "widget": "knob"
+        },
+        {
+          "param": "Trace Start",
+          "widget": "switch"
+        },
+        {
+          "param": "Trace State",
+          "widget": "knob"
+        },
+        {
+          "param": "Gap Blocks",
+          "widget": "knob"
+        },
+        {
+          "param": "Edge Flags",
+          "widget": "knob"
+        }
+      ]
+    }
+  ]
+}

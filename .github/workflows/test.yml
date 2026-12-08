@@ -35,6 +35,10 @@ jobs:
         run: |
           gcc -O2 -Wall -Wextra -Werror -I. check-crush.c hs_crush.c hs_env.c -lm -o /tmp/check-crush
           /tmp/check-crush
+      - name: Check standalone clock and ORBIT
+        run: |
+          sh tests/clock/run.sh release
+          sh tests/clock/run.sh debug
       - name: Build and check LADSPA registry
         working-directory: src/fx
         run: |
