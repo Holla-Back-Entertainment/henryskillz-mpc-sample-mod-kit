@@ -34,14 +34,24 @@ You gave it a folder it already patched. Start again from the original SampQOL z
 On SampQOL 0.3.0 the menu fits seven of the nine HS effects. Hide SampQOL's two AIR effects (AIR Lo-Fi and AIR Pitch Shifter) in its settings and they come back. Projects that already use them open as normal.
 
 ### My Sample is on firmware 1.4. Can I use this?
-No. This kit and the D.S.B Boot card are for firmware 1.3.0 (1.3.0.12) only. On 1.4 the Sample may skip the card and start stock. A separate 1.4.0.7 build (D.S.B Performance) is in testing and not public yet: ask on the [issues page](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues).
+Not this kit. On 1.4.0.8, use SampQOL 0.5.2 and the HS Effects plugins instead: see [the SampQOL 0.5.x entry](#i-have-sampqol-05x-do-the-hs-effects-work). This kit and the D.S.B Boot card are for firmware 1.3.0 (1.3.0.12) only. On 1.4 the Sample may skip the card and start stock. A separate 1.4.0.7 build (D.S.B Performance) is in testing and not public yet: ask on the [issues page](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/issues).
 
 ### I have SampQOL 0.4.x (0.4.0, 0.4.1, 0.4.2). Do the HS effects work?
-**Not yet.** The HS effects hook into exact spots inside SampQOL, and those spots moved in 0.4.x. Support for them is still being built and has not been tested on a real MPC Sample.
+**Not with this kit.** The HS effects hook into exact spots inside SampQOL, and those spots moved in 0.4.x. This kit has no support for them. On firmware 1.4.0.8 there is a separate path with SampQOL 0.5.x: see the next entry.
 - **To use the HS effects today:** download SampQOL **0.3.0** from the [official page](https://github.com/snarebes/SampQOL-OS/releases/tag/v0.3.0) and use the installer with that.
 - **If you want to stay on 0.4.x:** the installer will still package your copy with the D.S.B Boot picker. That package has no HS effects, and it is not an effects install.
 - Already on 0.3.0 with the HS effects? Keep it there. Don't swap in a 0.4.x folder.
-Watch this repository (**Watch > Custom > Releases**) to hear when 0.4.x gets HS effects.
+
+### I have SampQOL 0.5.x. Do the HS effects work?
+**On firmware 1.4.0.8, SampQOL lists them as supported. Our own in-app test on 1.4.0.8 with SampQOL 0.5.2 is still pending, so we can't say yet that it works.** You don't need this kit or its installer for this path.
+
+SampQOL OS 0.5.2 (7 Dec 2026, by Snare Bes) runs from one SD card on firmware 1.3.0.12 and 1.4.0.8. On 1.4 the MPC asks at each start: B1 Start, B3 Cancel. Plugins load on **1.4.0.8 only**. Stock 1.3 has no plugin support, so on 1.3 the HS effects still mean this kit with SampQOL 0.3.0.
+
+1. Install SampQOL 0.5.2 from [Snare Bes's official page](https://github.com/snarebes/SampQOL-OS/releases), as its manual says.
+2. Turn plugin support on, once: SHIFT + PAD 8 (MIDI Config), set **Dev Enhancements (Beta)** to On, then **Custom Plug-In Support** to On. Press B3 (OK) at each message.
+3. Download `HS-Effects-1.0.0-SampQOL.zip` from the [HS Effects SampQOL release](https://github.com/Holla-Back-Entertainment/hs-mpc-free/releases/tag/hs-effects-sampqol-v1.0.0). It holds the eight free effects: HS Bass Focus, HS HF Exciter, HS Heat, HS Pump, HS Saturator, HS Scratch, HS Talkbox and HS Tube Strip.
+4. Unzip it. On the card, make a folder called `VST2 Plugins` at the top level. Copy the plugin folders from the zip's `VST2 Plugins` into it. Each plugin folder (the one with `plugin.json` inside) sits exactly one level below `VST2 Plugins`.
+5. Start the MPC. The effects show as Knob FX (SHIFT + KNOB FX, end of the list) and as insert effects (PAD FX, an insert slot, group **Plugins**).
 
 ### The MPC starts normally, with no SampQOL and no HS screen
 The MPC skipped the card's `autorun` folder. Check:
