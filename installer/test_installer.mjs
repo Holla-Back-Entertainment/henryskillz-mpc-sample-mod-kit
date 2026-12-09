@@ -67,6 +67,7 @@ const rootAt = new Function(html.match(/function rootAt\(entries\) \{[\s\S]*?\n\
 const v050 = ["autorun.sh", "autorun/autorun.sh", "autorun/qol-run.sh", "autorun/mpcqol-130.so", "autorun/mpcqol-1408.so"]
   .map(p => ["SampQOL-OS-v0.5.0/" + p, null]);
 assert.throws(() => rootAt(v050), /SampQOL 0\.5\.0 or newer\. This page cannot package it yet/);
+assert.throws(() => rootAt(v050), /1\.4\.0\.8[\s\S]*hs-effects-sampqol-v1\.0\.0[\s\S]*VST2 Plugins/, "0.5.x message says where to get the plugins");
 assert.throws(() => rootAt([["notes/readme.txt", null]]), /No mpcqol\.so found/);
 assert.equal(rootAt([["x/mpcqol.so", 1], ["x/qol-run.sh", 2]]).size, 2, "a mpcqol.so release still resolves");
 console.log(`installer ok (${src ? "real" : "synthetic"} SampQOL ${version}, ${out.size} files)`);

@@ -8,7 +8,11 @@
 
 > **Looking for D.S.B itself?** D.S.B turns the MPC Sample into a workstation for sequencing, editing samples and mixing through HS effects, running from an SD card. It is coming soon, and this repo is not it. **[Join the tester list at hsdsb.app](https://hsdsb.app)**. This repo is the free HS effects pack for SampQOL OS.
 
-> **Status, 2 Dec 2026: check before you prepare a card.** Recommended installs are pending exact-build hardware verification. HS FX support on firmware 1.3.0.12 with SampQOL 0.4.2 is unverified. Current device, firmware and download status is on **[henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility)**.
+> **Status, 10 Dec 2026: two paths, depending on your firmware.**
+> - **Firmware 1.4.0.8 with SampQOL OS 0.5.2:** no installer needed. SampQOL loads VST2 plugins itself, and SampQOL lists the free HS Effects as supported. Copy the plugins from the [HS Effects SampQOL download](https://github.com/Holla-Back-Entertainment/hs-mpc-free/releases/tag/hs-effects-sampqol-v1.0.0) onto your card. Steps are in the [FAQ](docs/FAQ.md#i-have-sampqol-05x-do-the-hs-effects-work). **Our own in-app test of the plugins on 1.4.0.8 with SampQOL 0.5.2 is still pending.**
+> - **Firmware 1.3.0.12:** use this kit with SampQOL 0.3.0, as below. Stock 1.3 has no plugin support, so this path is unchanged.
+>
+> Recommended installs are pending exact-build hardware verification. Current device, firmware and download status is on **[henryskillz.com/dsb](https://www.henryskillz.com/dsb#compatibility)**.
 
 ### [Check status and compatibility](https://www.henryskillz.com/dsb#compatibility) · [Press page](https://holla-back-entertainment.github.io/henryskillz-mpc-sample-mod-kit/press/)
 
@@ -114,13 +118,13 @@ Every picture in this section is an emulator capture.
 - An **Akai MPC Sample** on firmware **1.3.0** (1.3.0.12)
 - An **exFAT SD card**
 - A **Mac or Windows** computer with a web browser
-- **SampQOL OS 0.3.0**, downloaded free from [Snare Bes's official page](https://github.com/snarebes/SampQOL-OS/releases). Older SampQOL versions are no longer accepted, and SampQOL 0.4.x is unverified.
+- **SampQOL OS 0.3.0**, downloaded free from [Snare Bes's official page](https://github.com/snarebes/SampQOL-OS/releases). Older SampQOL versions are no longer accepted, and SampQOL 0.4.x is unverified. (Firmware 1.4.0.8 with SampQOL 0.5.2 uses plugins instead of this kit: see the status above.)
 
-**On firmware 1.4?** This kit is for firmware 1.3.0 (1.3.0.12) only. See the [FAQ](docs/FAQ.md#my-sample-is-on-firmware-14-can-i-use-this).
+**On firmware 1.4?** This kit is for firmware 1.3.0 (1.3.0.12) only. On 1.4.0.8 use SampQOL 0.5.2 and the plugin download instead: see the [FAQ](docs/FAQ.md#i-have-sampqol-05x-do-the-hs-effects-work).
 
 **Already running another OS, or want more than one on the same card?** See the [multi-boot guide](docs/MULTI-BOOT-GUIDE.md).
 
-**On SampQOL 0.4.x?** The HS effects are not supported on it yet. Use SampQOL 0.3.0 for the effects (see the [FAQ](docs/FAQ.md#i-have-sampqol-04x-040-041-042-do-the-hs-effects-work)).
+**On SampQOL 0.4.x?** The kit's HS effects are not supported on it. Use SampQOL 0.3.0 for the effects (see the [FAQ](docs/FAQ.md#i-have-sampqol-04x-040-041-042-do-the-hs-effects-work)), or move to firmware 1.4.0.8 with SampQOL 0.5.2 (see the [FAQ](docs/FAQ.md#i-have-sampqol-05x-do-the-hs-effects-work)).
 
 **Not on SampQOL?** HS Tools runs on stock firmware 1.3.0: on-device stems, browser key and BPM tags, and the SEQ desk with LUFS meters. Download `henryskillz-mpc-sample-hs-tools.zip` from the [v0.6.1 release](https://github.com/Holla-Back-Entertainment/henryskillz-mpc-sample-mod-kit/releases/tag/v0.6.1), copy its `autorun` folder to an exFAT SD card and power on. The effects and track chains need SampQOL. A card runs one `autorun` at a time: rename any existing one to `autorun-old` first, and SampQOL won't start while HS Tools is on the card.
 
