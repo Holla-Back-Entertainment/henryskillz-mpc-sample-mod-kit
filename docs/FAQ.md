@@ -43,7 +43,7 @@ Not this kit. On 1.4.0.8, use SampQOL 0.5.2 and the HS Effects plugins instead: 
 - Already on 0.3.0 with the HS effects? Keep it there. Don't swap in a 0.4.x folder.
 
 ### I have SampQOL 0.5.x. Do the HS effects work?
-**Yes, on firmware 1.4.0.8. SampQOL lists them as supported. Our own in-app test with SampQOL 0.5.2 is not recorded yet.** You don't need this kit or its installer for this path.
+**Yes, on firmware 1.4.0.8. SampQOL lists them as supported. Four effects were tested in the MPC Sample emulator with SampQOL 0.5.2 and all sixteen were listed by the app. No physical Sample has been tested yet.** You don't need this kit or its installer for this path.
 
 SampQOL OS 0.5.2 (7 Dec 2026, by Snare Bes) runs from one SD card on firmware 1.3.0.12 and 1.4.0.8. On 1.4 the MPC asks at each start: B1 Start, B3 Cancel. Plugins load on **1.4.0.8 only**. Stock 1.3 has no plugin support, so on 1.3 the HS effects still mean this kit with SampQOL 0.3.0.
 
